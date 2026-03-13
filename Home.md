@@ -41,7 +41,6 @@
   - [[Optical-Flow|Optical Flow]] *(in development)*
   - [[Code-Examples|Code Examples]]
   - [[Visualization-rviz-rqt|Visualization (rviz/rqt)]] *(in development)*
-  - [[Autostart]]
   - [[Simulator]] *(in development)*
 
 ## 📚 Additional
