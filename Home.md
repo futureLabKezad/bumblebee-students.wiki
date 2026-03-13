@@ -46,7 +46,6 @@
 
 ## 📚 Additional
 
-- [[SSH-Keys|SSH Keys]]
 - [[Network-Setup|Network Setup]]
 - [[Hostname]]
 - [[UART-Interface|UART Interface]] *(in development)*
