@@ -25,9 +25,6 @@
 
 - [[Raspberry-Pi-Overview|Raspberry Pi Overview]]
   - [[Wi-Fi-Connection|Wi-Fi Connection]]
-  - [[SSH-Access|SSH Access]]
-  - [[VS-Code-Remote|VS Code Remote]]
-  - [[Command-Line|Command Line]]
   - [[System-Self-Check|System Self-Check]]
   - [[Video-Stream|Video Stream]] *(in development)*
 
