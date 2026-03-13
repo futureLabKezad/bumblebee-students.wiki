@@ -46,9 +46,5 @@
 
 ## 📚 Additional
 
-- [[Network-Setup|Network Setup]]
-- [[Hostname]]
-- [[UART-Interface|UART Interface]] *(in development)*
-- [[I2C-Reference|I2C Reference]] *(in development)*
 - [[Logs]] *(in development)*
 - [[Quiz]]
