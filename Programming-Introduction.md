@@ -12,7 +12,7 @@ The Bumblebee module has three controllable components:
 | --- | --- |
 | **Motor** | Platform movement (wheels) |
 | **Servo** | Gripper / clamp |
-| **LED strips** | 6 strips, up to 11 LEDs each |
+| **LED strips** | 2 strips, up to 4 LEDs each |
 
 All commands are sent to the microcontroller via I2C at address `0x30`.
 
