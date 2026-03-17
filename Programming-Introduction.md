@@ -10,7 +10,7 @@ The Bumblebee module has four controllable components:
 
 | Component | Description |
 | --- | --- |
-| **Motor** | Platform movement (wheels) |
+| **Wheels** | Platform movement (wheel motors) |
 | **Servo** | Gripper / clamp |
 | **LED strips** | 2 strips, up to 4 LEDs each  |
 | **Navigation lights** | 4 navigation lights next to each motor |
