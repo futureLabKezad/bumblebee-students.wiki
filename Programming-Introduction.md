@@ -6,13 +6,14 @@ All Bumblebee programs are written in Python 3 and run on the onboard Raspberry 
 
 ## System Overview
 
-The Bumblebee module has three controllable components:
+The Bumblebee module has four controllable components:
 
 | Component | Description |
 | --- | --- |
 | **Motor** | Platform movement (wheels) |
 | **Servo** | Gripper / clamp |
-| **LED strips** | 2 strips, up to 4 LEDs each |
+| **LED strips** | 2 strips, up to 4 LEDs each  |
+| **Navigation lights** | 4 navigation lights next to each motor |
 
 All commands are sent to the microcontroller via I2C at address `0x30`.
 
