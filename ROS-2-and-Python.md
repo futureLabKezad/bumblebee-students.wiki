@@ -42,7 +42,7 @@ In manual mode the node subscribes to `/mavros/rc/in` and reads RC channels:
 
 > **⚠️ FailSafe:** If no RC signal is received for more than 2 seconds, the node automatically stops the motor and servo.
 
-## Autonomous Mode
+## Autonomous Mode egor@
 
 In auto mode the node executes `run_mission()` — a fixed sequence of actions:
 
@@ -51,7 +51,7 @@ In auto mode the node executes `run_mission()` — a fixed sequence of actions:
 3. Close gripper (`servo = 255`), pause 1 second
 4. Open gripper (`servo = 0`), pause 1 second
 5. Return servo to center (`128`)
-6. Full stop (`stop_all`)
+6. Full stop (`stop_all`) 
 
 > **💡 Tip:** In autonomous mode use `rate.sleep()` instead of `time.sleep()` for correct ROS timing.
 
