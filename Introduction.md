@@ -11,7 +11,7 @@ Students connect to Bumblebee over Wi-Fi and work remotely - via SSH or VS Code.
 | Component | Description |
 | --- | --- |
 | `Raspberry Pi 6` | Onboard computer. Runs scripts, controls peripherals. |
-| `Ubuntu 24.04 LTS` | Operating system. Python and ROS 2 runtime environment. |
+| `Debian` | Operating system. Python and ROS 2 runtime environment. |
 | `ROS 2 Jazzy` | Middleware. Node structure and inter-process communication. |
 | `Python 3.12` | Primary programming language. |
 | `I2C (0x30)` | Control bus for servo, motor, and RGB LEDs. |
