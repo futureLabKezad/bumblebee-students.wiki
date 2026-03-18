@@ -9,7 +9,7 @@ The Raspberry Pi 6 is the main computing unit of Bumblebee. It runs user scripts
 | Parameter | Value |
 | --- | --- |
 | Model | Raspberry Pi 6 |
-| OS | Ubuntu 24.04.3 LTS (Noble Numbat) |
+| OS | Debian |
 | Python | 3.12.3 |
 | ROS 2 | Jazzy |
 | Username | `lb` / password: `lb` |
