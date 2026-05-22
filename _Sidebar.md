@@ -1,7 +1,7 @@
 **[Home](Home.md)**
 
 **Getting Started**
-- [Introduction](Introduction.md)
+- [Introduction](Introduction)
 - [Quick-Start](Quick-Start)
 - [Glossary](Glossary.md)
 - [Safety](Safety.md)
