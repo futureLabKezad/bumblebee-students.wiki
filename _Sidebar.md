@@ -2,7 +2,7 @@
 
 **Getting Started**
 - [Introduction](Introduction)
-- [Quick Start](Quick Start)
+- [Quick Start](Quick-Start)
 - [Glossary](Glossary)
 - [Safety](Safety)
 
