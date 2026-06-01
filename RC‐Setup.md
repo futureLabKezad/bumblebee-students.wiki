@@ -6,21 +6,8 @@ This page documents the wiring path, channel allocation, PX4 mapping, and how to
 
 ## Signal path
 
-```
-RC transmitter
-     │  2.4 GHz (FrSky / FlySky / Spektrum — whatever the kit ships with)
-     ▼
-RC receiver        — physical wires (PPM / SBUS / DSM)
-     │
-     ▼
-PX4 FCU            — decodes channels, fills RC_CHANNELS MAVLink message
-     │  MAVLink @ 115200 over /dev/ttyAMA0
-     ▼
-MAVROS             — publishes /mavros/mavros/in  (mavros_msgs/RCIn)
-     │
-     ├──> servo_rc.py   (reads CH9 → I2C servo register)
-     └──> wheel_rc.py   (reads CH7 → I2C wheel register)
-```
+<img width="1024" height="1536" alt="Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/f799b0d6-cc23-4f06-9921-e9b108bb709a" />
+
 
 Important: the receiver does **not** connect to the Raspberry Pi 5. The Pi only sees channel values that already crossed the MAVLink link from PX4.
 
