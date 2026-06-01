@@ -4,28 +4,9 @@ This chapter explains how to write your very first Python script for Bumblebee, 
 
 ## Mental model
 
-```
-+-------------------+        +------------------+        +---------+
-| Your workstation |  scp   | Raspberry Pi 5   |  UART  | PX4 FCU |
-| (text editor)     | -----> | (<drone-ip>)    | -----> |         |
-|                   |  ssh   |  Python script   | MAVLink|         |
-+-------------------+ -----> +------------------+        +---------+
-                                     |
-                                     | import drone
-                                     v
-                              +------------------+
-                              | drone.py library |
-                              +------------------+
-                                     |
-                                     | ROS 2 service calls
-                                     | /navigate, /land,
-                                     | /get_telemetry
-                                     v
-                              +------------------+
-                              | simple_offboard  |
-                              | (C++ flight core)|
-                              +------------------+
-```
+<img width="1594" height="987" alt="Image Jun 1, 2026 at 11_35_00 AM" src="https://github.com/user-attachments/assets/5b641098-97de-4e4d-9cf6-82c34bd69806" />
+
+
 
 You write a Python file on your workstation. You copy it to the drone with `scp`. You `ssh` in and run it with `python3`. The script does `import drone` and calls things like `drone.takeoff(1.0)`. Internally `drone.py` is a thin Python wrapper that calls **ROS 2 services** on `simple_offboard`, the C++ flight core, which then sends **MAVLink** setpoints to PX4 over UART.
 
