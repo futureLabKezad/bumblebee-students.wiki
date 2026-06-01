@@ -6,22 +6,8 @@ See also: [Camera](Camera.md), [Vision Pose Pipeline](Vision-Pose-Pipeline.md), 
 
 ## Pipeline at a glance
 
-```
-main_camera/image_raw  ──▶  aruco_detect.py  ──▶  /aruco_detect/markers      (per-marker pose in camera frame)
-                                    │
-                                    ├─▶  /aruco_map/pose                     (drone pose in map frame, PoseWithCovarianceStamped)
-                                    │              │
-                                    │              ▼
-                                    │         vpe_fix.py    ── 30 Hz ──▶  /mavros/mavros/pose_cov
-                                    │         (gate logic)                            │
-                                    │                                                 ▼
-                                    │                                          MAVROS vision_pose plugin
-                                    │                                                 │
-                                    │                                                 ▼
-                                    │                                          PX4 EKF2 (vision + IMU + baro)
-                                    │
-                                    └─▶  /tf  (aruco_map → marker_N for each visible marker)
-```
+<img width="1693" height="929" alt="Image Jun 1, 2026 at 11_03_47 AM" src="https://github.com/user-attachments/assets/582f4b94-48f9-4482-bf9b-a048e5b32515" />
+
 
 | Step | Node | Output |
 |---|---|---|
