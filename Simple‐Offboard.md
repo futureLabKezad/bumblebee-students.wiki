@@ -14,17 +14,6 @@ Related:
 
 ## Origin and licence
 
-```cpp
-/*
- * Simplified copter control in OFFBOARD mode
- * Copyright (C) 2019 Copter Express Technologies
- * Migrated to ROS 2 (Jazzy)
- *
- * Distributed under MIT License
- * (available at https://opensource.org/licenses/MIT).
- */
-```
-
 Originally written as `simple_offboard` for the `clover` educational drone (Copter Express Technologies, ROS 1 Noetic). We ported it to ROS 2 Jazzy and adapted it for our hardware (Pi 5, MAVROS 2.14, two cameras, ATtiny I2C peripherals).
 
 ## Dependencies
