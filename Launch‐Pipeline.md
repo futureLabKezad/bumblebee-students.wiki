@@ -40,32 +40,8 @@ The full file is 346 lines, of which roughly 35 are argument boilerplate.
 
 ## Startup timeline
 
-```
-t=0 s   ──┬── mavros_node                              (respawn=true)
-         ├── simple_offboard                           (C++ flight core)
-         ├── qos_relay                                 (best_effort → reliable)
-         ├── main_camera                               (v4l2 + libcamera shim)
-         ├── main_camera_fix                           (YUYV → RGB, 10 Hz)
-         ├── main_camera_frame   (static TF)
-         ├── second_camera_frame (static TF)
-         ├── camera_markers                            (C++ overlay)
-         ├── web_video_server (ros_mjpeg_server)       (:8080)
-         ├── rosbridge_launch                          (:9090)
-         ├── tf2_web_republisher
-         ├── set_params                                (PX4 param loader, exits quickly)
-         ├── bumblebee_unified_controller              (manual-mode bridge)
-         ├── sys_metrics                               (:8888)
-         └── wheel_init  (one-shot)                    (I2C neutral pulse to ATtiny)
+<img width="1649" height="954" alt="Image Jun 1, 2026 at 11_21_23 AM" src="https://github.com/user-attachments/assets/91a049d7-1c7c-4545-830d-00ded30b1e9c" />
 
-t=8 s   ──┬── second_camera                            (delayed so main claims ISP)
-         └── second_camera_fix
-
-t=15 s  ──┬── aruco_launch  (aruco_detect + vpe_fix)
-         └── optical_flow                              (only if optical_flow=true)
-
-t=25 s  ──┬── servo_rc                                 (RC CH9 → I2C 0x30)
-         └── wheel_rc                                  (RC CH7 → I2C 0x30)
-```
 
 **Why these timers**:
 
