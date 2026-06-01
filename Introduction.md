@@ -17,36 +17,8 @@ The platform is the active, currently-deployed firmware that runs on the lab dro
 
 ## Stack diagram
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                    Your flight script (Python)                       │
-│      ~/ros2_ws/src/bumblebee/examples/flight_*.py                    │
-│      uses: import drone   (high-level client library)                │
-└──────┬───────────────────────────────────────────────────────────────┘
-       │  ROS 2 services: /navigate, /land, /get_telemetry, /set_position
-       ▼
-┌───────────────────────┐                      ┌─────────────────────────┐
-│   simple_offboard     │  ──PositionTarget──▶ │       MAVROS 2.14.0     │
-│   (C++ node)          │  ──/arming, /set_mode▶│  /mavros + /mavros/mavros│
-│   MultiThreadedExec×2 │  ◀──/pose, /state ───│  fcu_url=ttyAMA0:115200 │
-└─────────┬─────────────┘                      └────────────┬────────────┘
-          │                                                  │ MAVLink
-          │ TF: base_link→body, map→navigate_target          ▼
-          ▼                                          PX4 Autopilot (FCU)
-       /tf, /tf_static                                       ▲
-                                                             │ vision_pose
-                                                             │
-┌──────────────┐   YUYV   ┌──────────────┐   RGB    ┌────────┴───────────┐
-│ v4l2_camera  │─────────▶│ camera_fix   │─────────▶│   aruco_detect     │
-│ /dev/main_*  │  50 Hz   │ (PiSP fix)   │  10 Hz   │ DICT_4X4_100 + map │
-└──────────────┘          └──────────────┘          └─────────┬──────────┘
-                                                              │ /aruco_map/pose
-                                                              ▼
-                                                       ┌─────────────┐
-                                                       │  vpe_fix    │ 30 Hz
-                                                       │  gate logic │
-                                                       └─────────────┘
-```
+<img width="1536" height="1024" alt="Image Jun 1, 2026 at 10_33_16 AM" src="https://github.com/user-attachments/assets/dd2f5255-5c11-4f1b-850c-0084d68b1a5d" />
+
 
 ## Key components
 
