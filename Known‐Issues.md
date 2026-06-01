@@ -90,9 +90,9 @@ self.vpe_pub = self.create_publisher(
 
 **Why:** in MAVROS 2.x the `vision_pose` plugin subscribes to `~/pose_cov`, which resolves to `/mavros/mavros/pose_cov`. The message type is `PoseWithCovarianceStamped`, not `PoseStamped`. The name `/mavros/vision_pose/pose` is a leftover from MAVROS 1.
 
-**Impact:** `vpe_fix.py` uses the correct topic, so vision pose actually reaches PX4. Older wiki/agent text that mentions `/mavros/vision_pose/pose` is misleading and will produce confused troubleshooting steps.
+**Impact:** `vpe_fix.py` uses the correct topic, so vision pose actually reaches PX4. Older wiki text that mentions `/mavros/vision_pose/pose` is misleading and will produce confused troubleshooting steps.
 
-**Workaround:** read and edit `vpe_fix.py` — that is the canonical publisher. Update CLAUDE.md "Architecture" block.
+**Workaround:** read and edit `vpe_fix.py` — that is the canonical publisher. 
 
 ---
 
