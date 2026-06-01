@@ -96,13 +96,8 @@ XT60 from the battery to the PDB. **Polarity matters** — XT60 is keyed but che
 
 PX4 quad-X motor order (looking down from above):
 
-```
-      front
-   1 ◯     ◯ 2     (1 = front-left CCW, 2 = front-right CW)
-        ✕
-   3 ◯     ◯ 4     (3 = rear-right CCW, 4 = rear-left CW — confirm with PX4 docs)
-      rear
-```
+<img width="1692" height="930" alt="Image Jun 1, 2026 at 11_07_52 AM" src="https://github.com/user-attachments/assets/342a75cc-1e9a-4273-9c92-feb7408161fe" />
+
 
 Always re-confirm motor order in QGroundControl's motor-test panel **before** putting props on.
 
