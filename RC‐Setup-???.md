@@ -6,7 +6,48 @@ This page documents the wiring path, channel allocation, PX4 mapping, and how to
 
 ## Signal path
 
-<img width="1024" height="1536" alt="ChatGPT Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/8c9b8e70-e729-4efc-b5ab-8e6a7131cddd" />
+┌───────────────────────────────┐
+│        RC Transmitter         │
+│ 2.4 GHz (FrSky / FlySky /     │
+│ Spektrum – whatever the kit   │
+│ ships with)                   │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│         RC Receiver           │
+│      (PPM / SBUS / DSM)       │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│            PX4 FCU            │
+│ Decodes channels and fills    │
+│ RC_CHANNELS MAVLink message   │
+│                               │
+│ MAVLink @ 115200 via          │
+│ /dev/ttyAMA0                  │
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│            MAVROS             │
+│ Publishes                     │
+│ /mavros/mavros/in             │
+│ (mavros_msgs/RCIn)            │
+└───────────────┬───────────────┘
+                │
+      ┌─────────┴─────────┐
+      │                   │
+      ▼                   ▼
+
+┌───────────────────┐   ┌───────────────────┐
+│    servo_rc.py    │   │    wheel_rc.py    │
+│ Reads CH9 → I2C   │   │ Reads CH7 → I2C   │
+│ servo register    │   │ wheel register    │
+└───────────────────┘   └───────────────────┘
+
+<img width="1024" height="1536" alt="ChatGPT Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/1d297e5d-51f2-452f-a547-67ab1ccd3a6d" />
 
 
 
