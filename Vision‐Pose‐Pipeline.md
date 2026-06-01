@@ -6,23 +6,8 @@ This chapter follows a single byte of position data from a pixel in the downward
 
 The pipeline:
 
-```
-main_camera/image_raw   (RGB, 10 Hz)
-        ↓
-aruco_detect.py         (DICT_4X4_100 + 7-marker map; per-frame solve)
-        ↓
-/aruco_map/pose         (PoseWithCovarianceStamped, ~10 Hz when markers visible)
-        ↓
-vpe_fix.py              (gate by armed/mode; staleness check; rate up to 30 Hz)
-        ↓
-/mavros/mavros/pose_cov (RELIABLE depth 1, 30 Hz)
-        ↓
-MAVROS vision_pose plugin
-        ↓
-PX4 EKF2                (fuses with IMU at 250 Hz; EKF2_EV_CTRL=15)
-        ↓
-/mavros/mavros/pose     (BEST_EFFORT, 50 Hz)
-```
+<img width="1836" height="856" alt="Image Jun 1, 2026 at 12_08_29 PM" src="https://github.com/user-attachments/assets/f1f3c4b1-1b48-4507-989c-35ba0b0f24a4" />
+
 
 Related:
 - [System-Architecture](System-Architecture.md)
