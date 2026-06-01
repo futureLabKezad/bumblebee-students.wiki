@@ -6,7 +6,8 @@ This page documents the wiring path, channel allocation, PX4 mapping, and how to
 
 ## Signal path
 
-<img width="1024" height="1536" alt="Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/f799b0d6-cc23-4f06-9921-e9b108bb709a" />
+<img width="1024" height="1536" alt="Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/48f66bf0-d1b3-4d19-b1ae-4db1fcc2b7a1" />
+
 
 
 Important: the receiver does **not** connect to the Raspberry Pi 5. The Pi only sees channel values that already crossed the MAVLink link from PX4.
