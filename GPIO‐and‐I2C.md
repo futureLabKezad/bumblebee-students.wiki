@@ -4,13 +4,8 @@ This chapter covers the Raspberry Pi 5 peripheral bus beyond the flight controll
 
 ## Bus topology
 
-```
-RPi 5 (master)             ATtiny @ 0x30 (slave)
-  /dev/i2c-1  ─────────────┬─ REG 0x01  servo angle
-   (GPIO 2 SDA)            ├─ REG 0x02  wheel speed
-   (GPIO 3 SCL)            ├─ REG 0x03  temperature (R)
-                           └─ REG 0x04  LED strip (5-byte block)
-```
+<img width="1536" height="1024" alt="Image Jun 1, 2026 at 11_13_47 AM" src="https://github.com/user-attachments/assets/5353f573-a42f-4dfe-b02e-3dede3732424" />
+
 
 | Property | Value |
 |---|---|
