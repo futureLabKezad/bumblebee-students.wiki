@@ -12,61 +12,8 @@ Related deep dives:
 
 ## One diagram of the whole stack
 
-```
- ┌──────────────────────────────────────────────────────────────────────────┐
- │                          User flight script (Python)                     │
- │   examples/flight.py, examples/flight_marker.py, classroom scripts       │
- └──────────┬───────────────────────────────────────────────────────────────┘
-            │  imports
-            ▼
- ┌──────────────────────────────────────────────────────────────────────────┐
- │              drone.py   (thin Python client library)                     │
- │   service clients: /navigate, /land, /get_telemetry, /set_position …     │
- │   plus I2C helper:  drone.set_servo_speed(128)  →  ATtiny on bus 1       │
- └──────────┬─────────────────────────────────────────────────────┬─────────┘
-            │  ROS 2 services                                     │ smbus2
-            ▼                                                     ▼
- ┌─────────────────────────────────┐                  ┌─────────────────────┐
- │      simple_offboard  (C++)     │                  │  ATtiny @ I2C 0x30  │
- │  MultiThreadedExecutor × 2      │                  │  servo (CH9) +      │
- │  setpoint timer @ 50 Hz         │                  │  wheel motor (CH7)  │
- │  /navigate, /land, /set_*       │                  └─────────────────────┘
- └────────┬────────────────────────┘
-          │ pub PositionTarget (50 Hz)
-          │ cli /arming, /set_mode
-          ▼
- ┌──────────────────────────────────────────────────────────────────────────┐
- │                     MAVROS 2.14.0  (one process, two nodes)              │
- │   /mavros            — /state, /battery, /set_mode, /setpoint_raw/*      │
- │   /mavros/mavros     — /pose, /velocity_body, /data, /arming, /set,      │
- │                        /pose_cov  (vision_pose INPUT)                    │
- └────────┬─────────────────────────────────────────────────────────────────┘
-          │ MAVLink @ /dev/ttyAMA0:115200
-          ▼
- ┌──────────────────────────────────────────────────────────────────────────┐
- │                            PX4 Autopilot (FCU)                           │
- │     EKF2  ←  fuses  IMU + baro + vision_pose  →  attitude / position     │
- └──────────────────────────────────────────────────────────────────────────┘
+<img width="1024" height="1536" alt="Image Jun 1, 2026 at 11_51_17 AM" src="https://github.com/user-attachments/assets/e985c675-9d0b-4c28-ac95-70205590ad48" />
 
-                                                              ▲
-                              vision_pose / pose_cov          │
-                                                              │
- ┌──────────────┐  YUYV   ┌──────────────┐  RGB    ┌──────────────────────┐
- │ v4l2_camera  │────────▶│ camera_fix.py│────────▶│   aruco_detect.py    │
- │ /dev/main_*  │ 50 Hz   │ 5-row tile   │ 10 Hz   │  DICT_4X4_100        │
- │ libcamera 0.7│         │ + YUYV→RGB   │         │  + 7-marker map      │
- └──────────────┘         └──────────────┘         └──────────┬───────────┘
-                                                              │ /aruco_map/pose
-                                                              ▼
-                                                       ┌──────────────┐
-                                                       │  vpe_fix.py  │  30 Hz
-                                                       │ gate=DISARM  │──────┐
-                                                       │       OFFB   │      │
-                                                       │ EKF2_EV_CTRL │      │
-                                                       └──────────────┘      │
-                                                                             │
-                                                  /mavros/mavros/pose_cov  ──┘
-```
 
 ## The five layers
 
