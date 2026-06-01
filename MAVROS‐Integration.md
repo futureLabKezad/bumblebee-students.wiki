@@ -248,15 +248,8 @@ Use `PARAMETER_INTEGER` (and `integer_value`) for int params, `PARAMETER_DOUBLE`
 
 You will see both `/mavros/local_position/pose` *and* `/mavros/mavros/pose` in `ros2 topic list`. They have the same content. Here is what is going on:
 
-```
-PX4 → MAVLink LOCAL_POSITION_NED
-        ↓
-    MAVROS local_position plugin
-        ↓ pub (canonical, BEST_EFFORT)
-    /mavros/mavros/pose
-        ↓ self-sub
-    /mavros/local_position/pose  (RELIABLE, for legacy code)
-```
+<img width="1773" height="887" alt="Image Jun 1, 2026 at 11_29_37 AM" src="https://github.com/user-attachments/assets/e8047422-13aa-4825-af49-23c6b699d15c" />
+
 
 In other words, the plugin's own real output is the BEST_EFFORT topic. The plugin then subscribes to itself and republishes a RELIABLE copy under the ROS 1 legacy name. This is purely a backwards-compatibility hack for code that has not yet been ported. Prefer the canonical name in new code.
 
