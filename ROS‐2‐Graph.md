@@ -195,14 +195,8 @@ ros2 topic hz /mavros/mavros/pose --qos-reliability best_effort
 
 See [TF-Frames](TF-Frames.md) for the full coverage. Quick recap of the live tree:
 
-```
-map ─── base_link ─── body                      (dynamic, simple_offboard yaw-only)
-         │            └ navigate_target          (dynamic, simple_offboard, while /navigate active)
-         ├─ main_camera_optical                  (static)
-         └─ second_camera_optical                (static)
+<img width="1860" height="846" alt="Image Jun 1, 2026 at 11_46_34 AM" src="https://github.com/user-attachments/assets/619c2334-af28-46eb-b288-70f41ec1a114" />
 
-aruco_map ─── marker_N                           (dynamic, only when markers visible)
-```
 
 `map → base_link` is published by MAVROS when `tf.send: true` in `mavros_params.yaml`. Without that, the rest of the tree is orphaned.
 
