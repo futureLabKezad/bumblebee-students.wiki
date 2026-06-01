@@ -6,7 +6,7 @@ This page documents the wiring path, channel allocation, PX4 mapping, and how to
 
 ## Signal path
 
-<img width="1024" height="1536" alt="Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/48f66bf0-d1b3-4d19-b1ae-4db1fcc2b7a1" />
+<img width="1024" height="1536" alt="ChatGPT Image Jun 1, 2026 at 11_42_06 AM" src="https://github.com/user-attachments/assets/8c9b8e70-e729-4efc-b5ab-8e6a7131cddd" />
 
 
 
