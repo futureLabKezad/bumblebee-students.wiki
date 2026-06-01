@@ -79,17 +79,8 @@ drone.set_servo_speed(255)   # the other extreme
 
 There is also a `wheel_init` one-shot in the launch file that sends `set_servo_speed(128)` at boot so the ESC arms in neutral.
 
-```
-                  ┌───────────────────────────┐
-                  │           Pi 5            │
-                  │                           │
-   UART ttyAMA0 ──┤ MAVROS  ───MAVLink───▶ PX4 (FCU)
-   115200 baud    │                           │
-                  │                           │
-   I2C bus 1 ─────┤ drone.set_servo_speed()  ─┐
-   addr 0x30      │                           │ ──▶ ATtiny ──▶ servo + wheel
-                  └───────────────────────────┘
-```
+<img width="1679" height="937" alt="Image Jun 1, 2026 at 11_53_03 AM" src="https://github.com/user-attachments/assets/c66ad8d3-ca3b-4e6b-b1fc-2c335fa9514d" />
+
 
 This split is deliberate. PX4 is a flight-critical autopilot; the gripper and wheel are payload, and have no business causing MAVLink congestion or contending for the same bus. RC channels 7 and 9 are also routed *via* MAVROS for manual override (`servo_rc.py`, `wheel_rc.py`), but the actuator endpoint is always the ATtiny on I2C.
 
