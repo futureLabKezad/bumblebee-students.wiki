@@ -11,36 +11,8 @@ Related:
 
 ## The trees
 
-```
-                              map
-                               │ (dynamic, MAVROS local_position plugin
-                               │  when tf.send=true; reflects EKF2 fusion
-                               │  of IMU + baro + vision_pose)
-                               ▼
-                          base_link
-                ┌──────────────┼──────────────┐
-                │              │              │  (static, from launch)
-                │ (dynamic,    │              │
-                │  simple_     │              │
-                │  offboard,   │              │
-                │  yaw-only)   │              │
-                ▼              ▼              ▼
-              body    main_camera_     second_camera_
-                       optical          optical
+<img width="1536" height="1024" alt="Image Jun 1, 2026 at 11_56_34 AM" src="https://github.com/user-attachments/assets/361cd9a1-e24f-404f-8d5a-101742ae1c70" />
 
-
-                              map
-                               │ (dynamic, simple_offboard, only while /navigate active)
-                               ▼
-                       navigate_target
-
-
-                          aruco_map
-                               │ (dynamic, aruco_detect.py with send_tf=true,
-                               │  only when markers are visible)
-                               ▼
-                          marker_<id>      (one frame per visible marker)
-```
 
 These trees are independent. The ArUco subtree is *not* connected to the main `map → base_link` tree via TF — they are coupled instead through the vision-pose pipeline:
 
