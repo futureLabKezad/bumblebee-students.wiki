@@ -1,4 +1,4 @@
-# Assembly — wiring guide
+# Assembly - wiring guide
 
 This chapter is a **cable-by-cable reference** for how the Bumblebee airframe is wired. We do not include build photos here; treat each entry as a checklist when verifying a freshly assembled (or repaired) drone.
 
