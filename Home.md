@@ -25,7 +25,7 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 | Login | `lb` / `lb` |
 | Workspace | `~/ros2_ws/src/bumblebee/` |
 | Active ArUco map | 7 markers (IDs 0, 1, 2, 3, 11, 12, 13) |
-| Param snapshot | `bumblebee.params` (originally exported from QGC as `имб.params`) |
+| Param snapshot | `bumblebee.params` |
 | Firmware binary | `px4_fmu-v6c_default.bin` (download from PX4 releases or build from source) |
 
 ## Wiki conventions
