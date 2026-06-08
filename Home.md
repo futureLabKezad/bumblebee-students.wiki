@@ -4,7 +4,7 @@ Programming and operations guide for the Bumblebee educational drone.
 
 **Source code**: [`futureLabKezad/bumblebee-students`](https://github.com/futureLabKezad/bumblebee-students)
 
-Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** companion computer running **Ubuntu 24.04** and **ROS 2 Jazzy**, paired with a PX4 flight controller over UART. Position is held with a downward-facing camera that reads ArUco markers laid out on the floor Students connect over Wi-Fi by SSH or VS Code and control the drone with a Python library called `drone`.
+Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** companion computer running **Ubuntu 24.04** and **ROS 2 Jazzy**, paired with a PX4 flight controller over UART. Position is held with a downward-facing camera that reads ArUco markers laid out on the floor Students connect over Wi-Fi by SSH or VS Code and control the drone with a Python library called `drone.py`.
 
 ## Current stack
 
