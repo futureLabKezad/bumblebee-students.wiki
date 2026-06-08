@@ -71,7 +71,7 @@ The ATtiny has its own power input (from the BEC or LiPo, depending on the board
 
 After cabling: `sudo i2cdetect -y 1` should show `30` at row 30, column 0.
 
-## C5 — RPi 5 power
+## C5 - RPi 5 power
 
 The RPi 5 needs a USB-C cable that can carry **5 V / 5 A** continuously. Many off-the-shelf USB-C cables are 3 A. A 3 A cable will brown out the Pi when the camera ISP spikes and the SD card writes — the Pi reboots mid-flight, the drone goes into PX4 failsafe.
 
@@ -79,7 +79,7 @@ Connect: BEC 5 V output → high-current USB-C cable → RPi 5 USB-C input.
 
 Test before flight: `vcgencmd get_throttled` should print `throttled=0x0`. Anything non-zero indicates a brownout in history.
 
-## C6 — RC receiver
+## C6 - RC receiver
 
 The receiver plugs into the **FCU's RC IN** port (single 3-wire cable: signal / +5 V / GND). The RPi 5 never sees the RC channels directly — they come through MAVLink as `/mavros/mavros/rc/in`.
 
@@ -88,11 +88,11 @@ After cabling: with the RC transmitter on, you should see channel values change 
 ros2 topic echo /mavros/mavros/rc/in
 ```
 
-## C7 — Battery lead
+## C7 - Battery lead
 
 XT60 from the battery to the PDB. **Polarity matters** — XT60 is keyed but cheap connectors sometimes accept reverse insertion if forced. Verify with a multimeter once before first power-on, then trust the keying.
 
-## C8 — ESC signal pigtails
+## C8 - ESC signal pigtails
 
 PX4 quad-X motor order (looking down from above):
 
@@ -101,7 +101,7 @@ PX4 quad-X motor order (looking down from above):
 
 Always re-confirm motor order in QGroundControl's motor-test panel **before** putting props on.
 
-## C9 — ATtiny peripheral harness
+## C9 - ATtiny peripheral harness
 
 This is pre-assembled — students do not normally re-wire it. The harness has:
 
