@@ -29,7 +29,7 @@ This chapter is a **cable-by-cable reference** for how the Bumblebee airframe is
 | C8 | ESC signal pigtails × 4 | FCU **MAIN OUT 1-4** | ESC × 4 (one per motor) | Motor order: PX4 quad-X convention. |
 | C9 | LED + servo + wheel harness | ATtiny board | LED strip / servo / DC motor | Pre-assembled on the ATtiny board. |
 
-## C1 — Main camera ribbon (downward)
+## C1 - Main camera ribbon (downward)
 
 1. Power off the drone. Always.
 2. On the RPi 5, gently lift the **CAM0** connector latch (the dark plastic tab nearest the Ethernet port).
@@ -40,11 +40,11 @@ This chapter is a **cable-by-cable reference** for how the Bumblebee airframe is
 
 After cabling: `/dev/main_camera` should exist on next boot. If not, see [Cameras](Cameras.md) → "udev rules".
 
-## C2 — Second camera ribbon (forward)
+## C2 - Second camera ribbon (forward)
 
 Identical procedure to C1, but use **CAM1** on the RPi 5 (the connector further from the Ethernet port). `/dev/second_camera` should exist after reboot.
 
-## C3 — UART to FCU
+## C3 - UART to FCU
 
 The FCU's `TELEM2` port speaks MAVLink at 115200 baud. We connect it to the RPi 5's hardware UART:
 
@@ -59,7 +59,7 @@ Cross TX↔RX. Three wires connected, fourth left disconnected and insulated.
 
 After cabling: `dmesg | grep ttyAMA0` should show the UART registered. After boot, `systemctl status bumblebee` should show MAVROS connected.
 
-## C4 — I2C to ATtiny
+## C4 - I2C to ATtiny
 
 | ATtiny pin | RPi 5 GPIO pin | Function |
 |---|---|---|
