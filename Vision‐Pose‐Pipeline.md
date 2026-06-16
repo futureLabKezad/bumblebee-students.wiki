@@ -332,7 +332,8 @@ ros2 topic hz /mavros/mavros/pose_cov
 
 If steps 1–3 pass but step 5 fails, suspect `EKF2_EV_CTRL`. If 1–2 pass but 3 doesn't, suspect gate state in `vpe_fix`. If 1 fails, the issue is upstream — camera, image_fix, or detection thresholds.
 
+**Related**: [ArUco Markers](ArUco-Markers.md) · [Camera](Camera.md) · [MAVROS Integration](MAVROS-Integration.md) · [TF Frames](TF-Frames.md) · [Optical Flow](Optical-Flow.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [TF Frames](TF-Frames.md) · **Up**: [Home](Home.md) · **Next**: [Logs](Logs.md) ▶

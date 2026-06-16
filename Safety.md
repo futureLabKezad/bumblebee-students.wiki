@@ -117,7 +117,8 @@ If you forget to enable safe interrupt, **do not press Ctrl+C while the drone is
 - [Power Setup](Power-Setup.md) — battery chemistry and BEC sizing
 - [Drone Py API](Drone-Py-API.md) — `safe_land`, `enable_safe_interrupt`, `arming`
 
+**Related**: [Power Setup](Power-Setup.md) · [Operating Modes](Operating-Modes.md) · [RC Setup](RC-Setup.md) · [Known Issues](Known-Issues.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Glossary](Glossary.md) · **Up**: [Home](Home.md) · **Next**: [Hardware Overview](Hardware-Overview.md) ▶

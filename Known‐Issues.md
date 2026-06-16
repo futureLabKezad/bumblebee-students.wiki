@@ -249,7 +249,8 @@ Not everything is misaligned. The following facts from CLAUDE.md were confirmed 
 
 See also: [Logs.md](Logs.md) · [Troubleshooting.md](Troubleshooting.md) · [System-Services.md](System-Services.md)
 
+**Related**: [Troubleshooting](Troubleshooting.md) · [Logs](Logs.md) · [Safety](Safety.md) · [Hardware Overview](Hardware-Overview.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Logs](Logs.md) · **Up**: [Home](Home.md) · **Next**: [Troubleshooting](Troubleshooting.md) ▶

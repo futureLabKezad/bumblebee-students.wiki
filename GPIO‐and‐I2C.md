@@ -241,7 +241,8 @@ Old code using `/sys/class/gpio` still works but is deprecated under Ubuntu 24.0
 - [Known Issues](Known-Issues.md) — the full list of I2C-related gotchas.
 - [Drone Py API](Drone-Py-API.md#i2c-peripherals) — the API-level reference.
 
+**Related**: [LED Strip](LED-Strip.md) · [RC Setup](RC-Setup.md) · [Drone Py API](Drone-Py-API.md) · [Hardware Overview](Hardware-Overview.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [LED Strip](LED-Strip.md) · **Up**: [Home](Home.md) · **Next**: [Camera](Camera.md) ▶

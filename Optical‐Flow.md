@@ -73,7 +73,8 @@ The `optical_flow_node` is still built into the `bumblebee` package — only the
 
 See [Vision Pose Pipeline](Vision-Pose-Pipeline.md) for how the ArUco-based replacement integrates with EKF2.
 
+**Related**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [ArUco Markers](ArUco-Markers.md) · [Sensor Calibration](Sensor-Calibration.md) · [PX4 Parameters](PX4-Parameters.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [ArUco Markers](ArUco-Markers.md) · **Up**: [Home](Home.md) · **Next**: [Code Examples](Code-Examples.md) ▶

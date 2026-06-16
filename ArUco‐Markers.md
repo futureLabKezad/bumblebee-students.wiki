@@ -279,7 +279,8 @@ The very loose Z covariance is intentional: ArUco range estimates suffer from th
 ~/ros2_ws/src/aruco_pose/map/map.txt                   # default 7-marker map
 ```
 
+**Related**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Camera](Camera.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [Optical Flow](Optical-Flow.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Camera](Camera.md) · **Up**: [Home](Home.md) · **Next**: [Optical Flow](Optical-Flow.md) ▶

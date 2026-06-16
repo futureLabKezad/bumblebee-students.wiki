@@ -170,7 +170,8 @@ PasswordAuthentication no
 - View the camera in your browser: [Video-Stream](Video-Stream.md)
 - Understand the systemd boot order: [System-Services](System-Services.md)
 
+**Related**: [Wi Fi Connection](Wi-Fi-Connection.md) · [System Self Check](System-Self-Check.md) · [System Services](System-Services.md) · [Troubleshooting](Troubleshooting.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Wi-Fi Connection](Wi-Fi-Connection.md) · **Up**: [Home](Home.md) · **Next**: [System Self-Check](System-Self-Check.md) ▶

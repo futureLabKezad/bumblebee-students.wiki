@@ -38,7 +38,8 @@ Alphabetical reference of terms used in this wiki. Each entry is 1–2 sentences
 - [Drone Py API](Drone-Py-API.md) — the Python entry points (`navigate`, `takeoff`, `safe_land`)
 - [Simple Offboard](Simple-Offboard.md) — how the C++ node uses callback groups and TF2 internally
 
+**Related**: [ROS 2 and Python](ROS-2-and-Python.md) · [MAVROS Integration](MAVROS-Integration.md) · [TF Frames](TF-Frames.md) · [System Architecture](System-Architecture.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Quick Start](Quick-Start.md) · **Up**: [Home](Home.md) · **Next**: [Safety](Safety.md) ▶

@@ -101,6 +101,8 @@ If QGC can no longer see the board at all:
 - [MAVROS Integration](MAVROS-Integration.md) — the companion side of the MAVLink link.
 - [Hardware Overview](Hardware-Overview.md) — where the FCU sits in the stack.
 
+**Related**: [PX4 Parameters](PX4-Parameters.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Operating Modes](Operating-Modes.md) · [Hardware Overview](Hardware-Overview.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Sensor Calibration](Sensor-Calibration.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Parameters](PX4-Parameters.md) ▶

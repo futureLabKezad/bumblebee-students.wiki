@@ -136,7 +136,8 @@ What we kept from Clover: the *interface* of `simple_offboard` (the service defi
 
 For the full node inventory and topic table, jump to [ROS-2-Graph](ROS-2-Graph.md).
 
+**Related**: [Launch Pipeline](Launch-Pipeline.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md) · [Simple Offboard](Simple-Offboard.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md) · **Up**: [Home](Home.md) · **Next**: [Launch Pipeline](Launch-Pipeline.md) ▶

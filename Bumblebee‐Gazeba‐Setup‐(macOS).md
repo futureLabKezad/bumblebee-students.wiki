@@ -362,3 +362,9 @@ Canonical launch scripts live in:
 ├── sim-run         ← wrapper for running flight scripts
 └── load_real_params.sh
 ```
+
+**Related**: [Simulator](Simulator.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md)
+
+---
+
+◀ **Previous**: [Simulator](Simulator.md) · **Up**: [Home](Home.md) · **Next**: [System Architecture](System-Architecture.md) ▶

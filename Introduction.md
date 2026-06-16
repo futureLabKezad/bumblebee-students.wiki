@@ -57,7 +57,8 @@ Pick a path based on what you want to do first:
 
 Bumblebee is built on a **Raspberry Pi 5**, not Pi 4 or Pi 6. The Pi 5 uses a new ISP (PiSP) which produces a 5-row tile artifact in YUYV mode — that is why you see the `camera_fix.py` node in the pipeline. If you ever read documentation that refers to "the Pi 4 camera stack" or libcamera 0.5.x, it does not apply.
 
+**Related**: [Quick Start](Quick-Start.md) · [Hardware Overview](Hardware-Overview.md) · [Glossary](Glossary.md) · [Safety](Safety.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+**Up**: [Home](Home.md) · **Next**: [Quick Start](Quick-Start.md) ▶

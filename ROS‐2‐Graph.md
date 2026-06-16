@@ -200,7 +200,8 @@ See [TF-Frames](TF-Frames.md) for the full coverage. Quick recap of the live tre
 
 `map → base_link` is published by MAVROS when `tf.send: true` in `mavros_params.yaml`. Without that, the rest of the tree is orphaned.
 
+**Related**: [System Architecture](System-Architecture.md) · [Launch Pipeline](Launch-Pipeline.md) · [MAVROS Integration](MAVROS-Integration.md) · [Visualization rviz rqt](Visualization-rviz-rqt.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Launch Pipeline](Launch-Pipeline.md) · **Up**: [Home](Home.md) · **Next**: [Simple Offboard](Simple-Offboard.md) ▶

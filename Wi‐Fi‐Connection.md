@@ -145,7 +145,8 @@ If neither client nor AP mode brings the drone online, fall back to:
 
 Next: how to log in over SSH and deploy code → [SSH-Access](SSH-Access.md).
 
+**Related**: [SSH Access](SSH-Access.md) · [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · [System Self Check](System-Self-Check.md) · [Troubleshooting](Troubleshooting.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · **Up**: [Home](Home.md) · **Next**: [SSH Access](SSH-Access.md) ▶

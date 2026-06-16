@@ -236,7 +236,8 @@ if __name__ == '__main__':
 - [TF Frames](TF-Frames.md) — what the frame strings mean.
 - [Code Examples](Code-Examples.md) — more recipes.
 
+**Related**: [Drone Py API](Drone-Py-API.md) · [Simple Offboard](Simple-Offboard.md) · [Code Examples](Code-Examples.md) · [TF Frames](TF-Frames.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Drone Py API](Drone-Py-API.md) · **Up**: [Home](Home.md) · **Next**: [LED Strip](LED-Strip.md) ▶

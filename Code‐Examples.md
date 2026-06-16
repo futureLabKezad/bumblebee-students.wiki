@@ -286,7 +286,8 @@ Following these 7 steps in order is the safest pattern for educational use. Skip
 
 See the [drone.py API](Drone-Py-API.md) for the full function reference.
 
+**Related**: [Drone Py API](Drone-Py-API.md) · [Motion Control](Motion-Control.md) · [ArUco Markers](ArUco-Markers.md) · [LED Strip](LED-Strip.md) · [Programming Introduction](Programming-Introduction.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Optical Flow](Optical-Flow.md) · **Up**: [Home](Home.md) · **Next**: [Visualization (rviz, rqt)](Visualization-rviz-rqt.md) ▶

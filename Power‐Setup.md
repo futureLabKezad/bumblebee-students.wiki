@@ -170,6 +170,8 @@ Always charge in a LiPo bag on a non-flammable surface. Never charge unattended.
 - [Assembly](Assembly.md) — physical wiring guide
 - [PX4 Params Backup](PX4-Params-Backup.md) — full battery / EKF2 / RC config snapshot
 
+**Related**: [Hardware Overview](Hardware-Overview.md) · [Assembly](Assembly.md) · [Known Issues](Known-Issues.md) · [Safety](Safety.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Assembly](Assembly.md) · **Up**: [Home](Home.md) · **Next**: [Sensor Calibration](Sensor-Calibration.md) ▶

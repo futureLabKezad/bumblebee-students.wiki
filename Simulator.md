@@ -83,7 +83,8 @@ The sim folder's `README.md` covers Gazebo plugin paths, PX4 build issues, and t
 - [MAVROS Integration](MAVROS-Integration.md) — UDP vs UART transport
 - [System Architecture](System-Architecture.md) — how MAVROS, simple_offboard and PX4 fit together (identical in sim)
 
+**Related**: [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [ROS 2 and Python](ROS-2-and-Python.md) · [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Visualization (rviz, rqt)](Visualization-rviz-rqt.md) · **Up**: [Home](Home.md) · **Next**: [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md) ▶

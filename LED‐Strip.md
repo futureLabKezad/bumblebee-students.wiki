@@ -214,7 +214,8 @@ sudo systemctl restart led-default
 - [Drone Py API](Drone-Py-API.md#led-strip) — LED API in the main reference.
 - [Known Issues](Known-Issues.md) — I2C bus contention notes.
 
+**Related**: [GPIO and I2C](GPIO-and-I2C.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Motion Control](Motion-Control.md) · **Up**: [Home](Home.md) · **Next**: [GPIO and I2C](GPIO-and-I2C.md) ▶

@@ -292,7 +292,8 @@ systemctl status <unit>
 - [SSH-Access](SSH-Access.md) — how to reach the drone in the first place
 - [Raspberry-Pi-Overview](Raspberry-Pi-Overview.md) — host platform context
 
+**Related**: [Launch Pipeline](Launch-Pipeline.md) · [Logs](Logs.md) · [SSH Access](SSH-Access.md) · [Troubleshooting](Troubleshooting.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Video Stream](Video-Stream.md) · **Up**: [Home](Home.md) · **Next**: [Programming Introduction](Programming-Introduction.md) ▶

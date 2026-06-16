@@ -385,7 +385,8 @@ drone.safe_land(x=0, y=0)
 - [Simple Offboard](Simple-Offboard.md) — what `/navigate` and `/land` do server-side.
 - [PX4 Parameters](PX4-Parameters.md) — for `set_param` targets.
 
+**Related**: [Motion Control](Motion-Control.md) · [Code Examples](Code-Examples.md) · [Simple Offboard](Simple-Offboard.md) · [LED Strip](LED-Strip.md) · [ArUco Markers](ArUco-Markers.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [ROS 2 and Python](ROS-2-and-Python.md) · **Up**: [Home](Home.md) · **Next**: [Motion Control](Motion-Control.md) ▶

@@ -178,6 +178,8 @@ Lines that appear in both files but with different values flag tuning changes yo
 - [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — the only param that flips at runtime.
 - [Sensor Calibration](Sensor-Calibration.md) — IMU / mag / accel calibration values.
 
+**Related**: [PX4 Parameters](PX4-Parameters.md) · [PX4 Firmware](PX4-Firmware.md) · [RC Setup](RC-Setup.md) · [Operating Modes](Operating-Modes.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [PX4 Parameters](PX4-Parameters.md) · **Up**: [Home](Home.md) · **Next**: [Operating Modes](Operating-Modes.md) ▶

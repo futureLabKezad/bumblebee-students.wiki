@@ -268,7 +268,8 @@ ssh lb@<drone-ip> 'echo lb | sudo -S systemctl restart bumblebee'
 
 See also: [System-Services.md](System-Services.md) · [Troubleshooting.md](Troubleshooting.md) · [Known-Issues.md](Known-Issues.md)
 
+**Related**: [System Services](System-Services.md) · [Troubleshooting](Troubleshooting.md) · [Known Issues](Known-Issues.md) · [Launch Pipeline](Launch-Pipeline.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · **Up**: [Home](Home.md) · **Next**: [Known Issues](Known-Issues.md) ▶

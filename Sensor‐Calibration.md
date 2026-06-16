@@ -205,11 +205,12 @@ If all three look healthy, you are ready to fly.
 
 ## See also
 
-- [Cameras](Cameras.md) — the camera pipeline software
+- [Camera](Camera.md) — the camera pipeline software
 - [Hardware Overview](Hardware-Overview.md) — which physical sensor is which
 - [Quick Start](Quick-Start.md) — pre-flight checks
 
+**Related**: [Hardware Overview](Hardware-Overview.md) · [PX4 Parameters](PX4-Parameters.md) · [Optical Flow](Optical-Flow.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Power Setup](Power-Setup.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Firmware](PX4-Firmware.md) ▶

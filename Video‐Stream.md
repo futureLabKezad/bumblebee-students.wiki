@@ -115,7 +115,8 @@ If `ros2 topic hz` shows 0 Hz but `ros2 topic list` includes the topic, no publi
 - [System-Services](System-Services.md) — every systemd unit and its log
 - [Wi-Fi-Connection](Wi-Fi-Connection.md) — reach the drone from your workstation
 
+**Related**: [Camera](Camera.md) · [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · [System Services](System-Services.md) · [Visualization rviz rqt](Visualization-rviz-rqt.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [System Self-Check](System-Self-Check.md) · **Up**: [Home](Home.md) · **Next**: [System Services](System-Services.md) ▶

@@ -101,9 +101,10 @@ Total: ~55 seconds from battery connect to stack ready.
 - [Assembly](Assembly.md) — physical wiring guide (cable routes)
 - [Power Setup](Power-Setup.md) — power budget, BEC sizing, brownouts
 - [Sensor Calibration](Sensor-Calibration.md) — camera and IMU calibration procedures
-- [Cameras](Cameras.md) — software side of the camera pipeline
+- [Camera](Camera.md) — software side of the camera pipeline
 
+**Related**: [Assembly](Assembly.md) · [Power Setup](Power-Setup.md) · [Camera](Camera.md) · [Raspberry Pi Overview](Raspberry-Pi-Overview.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Safety](Safety.md) · **Up**: [Home](Home.md) · **Next**: [Assembly](Assembly.md) ▶

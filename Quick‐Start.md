@@ -116,7 +116,7 @@ You can also confirm `vpe` is publishing into MAVROS:
 ros2 topic hz /mavros/mavros/vision_pose/pose_cov
 ```
 
-Expected: ~30 Hz. If it is silent, the gate in `vpe_fix.py` is not open — see [VPE Tuning](VPE-Tuning.md).
+Expected: ~30 Hz. If it is silent, the gate in `vpe_fix.py` is not open — see [Vision Pose Pipeline](Vision-Pose-Pipeline.md).
 
 ## Step 6 — Run a sample mission
 
@@ -149,7 +149,7 @@ The drone should arm, climb to about 1.5 m, hover briefly over the map, then des
 | `ros2 node list` shows only `/mavros` (no `/mavros/mavros`) | MAVLink not connecting to FCU | Check the UART cable to PX4 TELEM2. Run `sudo dmesg \| grep ttyAMA0`. |
 | `ros2 topic echo /aruco_detect/markers` always empty | Camera not aimed at map, or wrong camera | The ArUco map must be under the **downward** camera (`/dev/main_camera`). |
 | `navigate` times out at 15 sec with `auto_arm=True` | Arming failed | Check battery voltage (`drone.get_telemetry().voltage`). Below 13.5 V PX4 refuses to arm. |
-| Drone climbs, drifts immediately, then lands | EKF not fused vision pose | `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` — must be ~30 Hz. If 0, see [VPE Tuning](VPE-Tuning.md). |
+| Drone climbs, drifts immediately, then lands | EKF not fused vision pose | `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` — must be ~30 Hz. If 0, see [Vision Pose Pipeline](Vision-Pose-Pipeline.md). |
 | `flight_marker.py` errors `ModuleNotFoundError: drone` | `examples/` not on path | The script auto-inserts the path; if you copied the script elsewhere, add `sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')` at the top. |
 
 ## Next steps
@@ -158,7 +158,8 @@ The drone should arm, climb to about 1.5 m, hover briefly over the map, then des
 - [Glossary](Glossary.md) — clear up the ROS 2 vocabulary
 - [Hardware Overview](Hardware-Overview.md) — what is physically on the airframe
 
+**Related**: [Safety](Safety.md) · [Wi Fi Connection](Wi-Fi-Connection.md) · [SSH Access](SSH-Access.md) · [Drone Py API](Drone-Py-API.md) · [Troubleshooting](Troubleshooting.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Introduction](Introduction.md) · **Up**: [Home](Home.md) · **Next**: [Glossary](Glossary.md) ▶

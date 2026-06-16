@@ -201,7 +201,8 @@ source /opt/ros/jazzy/setup.bash
 - [ROS 2 Graph](ROS-2-Graph.md) — full topic / service map on Bumblebee.
 - [Simple Offboard](Simple-Offboard.md) — the C++ flight core, for when you want to know what `navigate` actually does.
 
+**Related**: [Programming Introduction](Programming-Introduction.md) · [Drone Py API](Drone-Py-API.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md) · [Glossary](Glossary.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Programming Introduction](Programming-Introduction.md) · **Up**: [Home](Home.md) · **Next**: [Drone Py API](Drone-Py-API.md) ▶

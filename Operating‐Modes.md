@@ -180,6 +180,8 @@ The `mode` field surfaces in `drone.get_telemetry().mode` for Python consumers.
 - [Drone Py API](Drone-Py-API.md) — `takeoff`, `safe_land`, `set_mode`.
 - [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — gate logic that opens with OFFBOARD.
 
+**Related**: [PX4 Parameters](PX4-Parameters.md) · [RC Setup](RC-Setup.md) · [Simple Offboard](Simple-Offboard.md) · [MAVROS Integration](MAVROS-Integration.md) · [Safety](Safety.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [PX4 Params Backup](PX4-Params-Backup.md) · **Up**: [Home](Home.md) · **Next**: [RC Setup](RC-Setup.md) ▶

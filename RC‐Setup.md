@@ -198,6 +198,8 @@ If channel values look reversed, frozen, or stuck at endpoints, run the RC calib
 - [MAVROS Integration](MAVROS-Integration.md) — `rc_io` plugin and topic namespace.
 - [Known Issues](Known-Issues.md) — `rc:=false` flag is not wired.
 
+**Related**: [Operating Modes](Operating-Modes.md) · [GPIO and I2C](GPIO-and-I2C.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Safety](Safety.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Operating Modes](Operating-Modes.md) · **Up**: [Home](Home.md) · **Next**: [Raspberry Pi Overview](Raspberry-Pi-Overview.md) ▶

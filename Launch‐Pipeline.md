@@ -375,7 +375,8 @@ ssh lb@<drone-ip> 'echo lb | sudo -S systemctl restart bumblebee'
 
 For the topic and node tables that come out of the running system, jump to [ROS-2-Graph](ROS-2-Graph.md).
 
+**Related**: [System Architecture](System-Architecture.md) · [System Services](System-Services.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [System Architecture](System-Architecture.md) · **Up**: [Home](Home.md) · **Next**: [ROS 2 Graph](ROS-2-Graph.md) ▶

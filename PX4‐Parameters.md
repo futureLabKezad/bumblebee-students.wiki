@@ -163,6 +163,8 @@ Do not call `drone.set_param('MPC_*', …)` mid-flight unless you understand the
 - [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — the only place `EKF2_EV_CTRL` changes.
 - [Known Issues](Known-Issues.md) — `EKF2_*` write attempts and other footguns.
 
+**Related**: [PX4 Firmware](PX4-Firmware.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Sensor Calibration](Sensor-Calibration.md) · [MAVROS Integration](MAVROS-Integration.md)
+
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [PX4 Firmware](PX4-Firmware.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Params Backup](PX4-Params-Backup.md) ▶

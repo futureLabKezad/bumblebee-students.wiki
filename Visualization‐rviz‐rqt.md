@@ -178,7 +178,8 @@ http://<drone-ip>:8080/stream?topic=/aruco_detect/debug
 ws://<drone-ip>:9090                                    # rosbridge
 ```
 
+**Related**: [ROS 2 Graph](ROS-2-Graph.md) · [TF Frames](TF-Frames.md) · [Logs](Logs.md) · [Camera](Camera.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Code Examples](Code-Examples.md) · **Up**: [Home](Home.md) · **Next**: [Simulator](Simulator.md) ▶

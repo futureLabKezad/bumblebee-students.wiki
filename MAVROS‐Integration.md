@@ -299,7 +299,8 @@ Things that are *not* normal:
 | Baud rate quirk | 115200 → `VER: timeout` lines are expected, harmless |
 | Plugin allowlist | Add to YAML, restart `bumblebee.service` |
 
+**Related**: [Simple Offboard](Simple-Offboard.md) · [System Architecture](System-Architecture.md) · [PX4 Parameters](PX4-Parameters.md) · [TF Frames](TF-Frames.md) · [ROS 2 Graph](ROS-2-Graph.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Simple Offboard](Simple-Offboard.md) · **Up**: [Home](Home.md) · **Next**: [TF Frames](TF-Frames.md) ▶

@@ -179,7 +179,8 @@ distortion_coefficients:
 /etc/udev/rules.d/99-bumblebee-cameras.rules
 ```
 
+**Related**: [Video Stream](Video-Stream.md) · [ArUco Markers](ArUco-Markers.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Sensor Calibration](Sensor-Calibration.md) · [Hardware Overview](Hardware-Overview.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [GPIO and I2C](GPIO-and-I2C.md) · **Up**: [Home](Home.md) · **Next**: [ArUco Markers](ArUco-Markers.md) ▶

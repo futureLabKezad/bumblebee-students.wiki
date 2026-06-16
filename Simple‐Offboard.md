@@ -418,7 +418,8 @@ ros2 topic echo /state --once
 | No state data (mode stays empty string) | Subscribed without `transient_local` |
 | Arming returns success but disarms 1 s later | PX4 prearm check fails after acceptance — check `/mavros/statustext/recv` and PX4 console |
 
+**Related**: [Drone Py API](Drone-Py-API.md) · [Motion Control](Motion-Control.md) · [MAVROS Integration](MAVROS-Integration.md) · [Operating Modes](Operating-Modes.md) · [TF Frames](TF-Frames.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [ROS 2 Graph](ROS-2-Graph.md) · **Up**: [Home](Home.md) · **Next**: [MAVROS Integration](MAVROS-Integration.md) ▶

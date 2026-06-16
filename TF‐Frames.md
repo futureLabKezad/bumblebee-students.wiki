@@ -250,7 +250,8 @@ ros2 topic echo /tf
 ros2 topic echo /tf_static --qos-durability transient_local --once
 ```
 
+**Related**: [System Architecture](System-Architecture.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Simple Offboard](Simple-Offboard.md) · [MAVROS Integration](MAVROS-Integration.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [MAVROS Integration](MAVROS-Integration.md) · **Up**: [Home](Home.md) · **Next**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) ▶

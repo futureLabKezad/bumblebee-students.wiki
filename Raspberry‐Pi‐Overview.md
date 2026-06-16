@@ -121,7 +121,8 @@ ssh lb@<drone-ip> 'ls -l /dev/main_camera /dev/second_camera'
 
 For deeper diagnostics see [System-Self-Check](System-Self-Check.md).
 
+**Related**: [Hardware Overview](Hardware-Overview.md) · [Wi Fi Connection](Wi-Fi-Connection.md) · [SSH Access](SSH-Access.md) · [System Services](System-Services.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [RC Setup](RC-Setup.md) · **Up**: [Home](Home.md) · **Next**: [Wi-Fi Connection](Wi-Fi-Connection.md) ▶

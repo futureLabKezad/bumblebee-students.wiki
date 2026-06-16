@@ -189,7 +189,8 @@ If all eight pass, proceed to the flight scripts in `~/ros2_ws/src/bumblebee/exa
 - Understand the individual units: [System-Services](System-Services.md)
 - Network not reachable? [Wi-Fi-Connection](Wi-Fi-Connection.md)
 
+**Related**: [SSH Access](SSH-Access.md) · [System Services](System-Services.md) · [Logs](Logs.md) · [Troubleshooting](Troubleshooting.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [SSH Access](SSH-Access.md) · **Up**: [Home](Home.md) · **Next**: [Video Stream](Video-Stream.md) ▶

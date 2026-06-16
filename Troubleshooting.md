@@ -396,7 +396,8 @@ See [Video-Stream.md](Video-Stream.md) for the stream architecture.
 
 If the behavior survives reboot **and** is documented in [Known Issues](Known-Issues.md), it's a known quirk; don't keep digging.
 
+**Related**: [Logs](Logs.md) · [Known Issues](Known-Issues.md) · [System Self Check](System-Self-Check.md) · [Launch Pipeline](Launch-Pipeline.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Known Issues](Known-Issues.md) · **Up**: [Home](Home.md) · **Next**: [Quiz](Quiz.md) ▶

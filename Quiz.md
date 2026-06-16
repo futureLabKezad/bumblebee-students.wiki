@@ -218,7 +218,8 @@ PX4 in OFFBOARD requires a setpoint at least every 0.5 s, so 50 Hz gives margin.
 
 See also: [Quick-Start.md](Quick-Start.md) · [Drone-Py-API.md](Drone-Py-API.md) · [Known-Issues.md](Known-Issues.md) · [Safety.md](Safety.md)
 
+**Related**: [Quick Start](Quick-Start.md) · [Drone Py API](Drone-Py-API.md) · [Hardware Overview](Hardware-Overview.md) · [Known Issues](Known-Issues.md) · [Safety](Safety.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [Troubleshooting](Troubleshooting.md) · **Up**: [Home](Home.md)

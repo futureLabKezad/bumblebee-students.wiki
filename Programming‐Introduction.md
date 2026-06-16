@@ -127,7 +127,8 @@ sshpass -p lb ssh lb@<drone-ip> \
 - [Drone Py API](Drone-Py-API.md) — the complete `drone` module reference.
 - [Motion Control](Motion-Control.md) — practical flight recipes.
 
+**Related**: [ROS 2 and Python](ROS-2-and-Python.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [SSH Access](SSH-Access.md)
 
 ---
 
-**See also**: [Home](Home.md) · [Repository on GitHub](https://github.com/futureLabKezad/bumblebee-students)
+◀ **Previous**: [System Services](System-Services.md) · **Up**: [Home](Home.md) · **Next**: [ROS 2 and Python](ROS-2-and-Python.md) ▶
