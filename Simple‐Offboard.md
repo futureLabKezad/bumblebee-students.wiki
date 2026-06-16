@@ -7,10 +7,10 @@ Source: `~/ros2_ws/src/bumblebee/src/cpp/simple_offboard.cpp` (1138 lines). Note
 Binary: `~/ros2_ws/build/bumblebee/simple_offboard` (~6.2 MB). Installed via a symlink in `~/ros2_ws/install/bumblebee/lib/bumblebee/simple_offboard`.
 
 Related:
-- [System-Architecture](System-Architecture.md) — where this node sits in the stack
-- [Launch-Pipeline § simple_offboard node](Launch-Pipeline.md#simple_offboard-node) — startup parameters and remappings
-- [MAVROS-Integration](MAVROS-Integration.md) — why we remap so many topics
-- [TF-Frames](TF-Frames.md) — `base_link`, `body`, `navigate_target`
+- [System-Architecture](System‐Architecture) — where this node sits in the stack
+- [Launch-Pipeline § simple_offboard node](Launch‐Pipeline#simple_offboard-node) — startup parameters and remappings
+- [MAVROS-Integration](MAVROS‐Integration) — why we remap so many topics
+- [TF-Frames](TF‐Frames) — `base_link`, `body`, `navigate_target`
 
 ## Origin and licence
 
@@ -153,7 +153,7 @@ Three things to notice:
 2. Pose and velocity are **BEST_EFFORT** — `rclcpp::SensorDataQoS()` constructs the right profile. A default RELIABLE subscription gets nothing.
 3. All subscriptions are placed in `cb_grp_concurrent_` via `SubscriptionOptions` so the callbacks run on thread B even while a service handler is running on thread A.
 
-See [MAVROS-Integration § QoS](MAVROS-Integration.md#qos-rules-you-cannot-ignore) for the underlying MAVROS rules.
+See [MAVROS-Integration § QoS](MAVROS‐Integration#qos-rules-you-cannot-ignore) for the underlying MAVROS rules.
 
 ## Publishers
 
@@ -253,7 +253,7 @@ tf2::ExtrapolationException: Lookup would require extrapolation into the future.
 
 `Time(0, 0, RCL_ROS_TIME)` is the canonical way to say "give me the most recent transform you have, do not extrapolate". Use it in *every* `lookupTransform` in this codebase. The same rule applies in Python (`tf2_ros.Buffer.lookup_transform(target, source, Time())`).
 
-See [TF-Frames § lookup rule](TF-Frames.md#why-time000rcl_ros_time-for-lookups).
+See [TF-Frames § lookup rule](TF‐Frames#why-time000rcl_ros_time-for-lookups).
 
 ## Service clients
 
@@ -418,8 +418,8 @@ ros2 topic echo /state --once
 | No state data (mode stays empty string) | Subscribed without `transient_local` |
 | Arming returns success but disarms 1 s later | PX4 prearm check fails after acceptance — check `/mavros/statustext/recv` and PX4 console |
 
-**Related**: [Drone Py API](Drone-Py-API.md) · [Motion Control](Motion-Control.md) · [MAVROS Integration](MAVROS-Integration.md) · [Operating Modes](Operating-Modes.md) · [TF Frames](TF-Frames.md)
+**Related**: [Drone Py API](Drone‐Py‐API) · [Motion Control](Motion‐Control) · [MAVROS Integration](MAVROS‐Integration) · [Operating Modes](Operating‐Modes) · [TF Frames](TF‐Frames)
 
 ---
 
-◀ **Previous**: [ROS 2 Graph](ROS-2-Graph.md) · **Up**: [Home](Home.md) · **Next**: [MAVROS Integration](MAVROS-Integration.md) ▶
+◀ **Previous**: [ROS 2 Graph](ROS‐2‐Graph) · **Up**: [Home](Home) · **Next**: [MAVROS Integration](MAVROS‐Integration) ▶

@@ -49,7 +49,7 @@ In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
 
 ## Restoring after a reflash
 
-1. Flash firmware first — see [PX4 Firmware](PX4-Firmware.md).
+1. Flash firmware first — see [PX4 Firmware](PX4‐Firmware).
 2. In QGC: *Parameters → Tools → Load from File*.
 3. Select your `.params` file.
 4. QGC writes each line back via the MAVLink param protocol — takes ~30 s for 1100 params.
@@ -89,7 +89,7 @@ In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
 | `EKF2_EV_POS_X / Y / Z` | `0.00 / 0.00 / 0.00` | Vision sensor offset wrt body. |
 | `EKF2_EV_QMIN` | `0` | Minimum vision quality required. |
 
-`vpe_fix.py` toggles **only `EKF2_EV_CTRL`** between `15` (vision ON) and `0` (vision OFF) — every other EKF2_EV value lives in flash and never changes. See [Vision Pose Pipeline](Vision-Pose-Pipeline.md).
+`vpe_fix.py` toggles **only `EKF2_EV_CTRL`** between `15` (vision ON) and `0` (vision OFF) — every other EKF2_EV value lives in flash and never changes. See [Vision Pose Pipeline](Vision‐Pose‐Pipeline).
 
 ### EKF2 — GPS (disabled)
 
@@ -117,7 +117,7 @@ In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
 | `RC_MAP_FLTMODE` | `6` | Channel 6 — flight-mode dial. |
 | `RC_MAP_KILL_SW` | `8` | Channel 8 — **kill switch** (cuts motors instantly). |
 
-The CH7 (wheel) and CH9 (servo) channels are not in this PX4 list because they are read by ROS 2 nodes on the Pi, not by PX4. See [RC Setup](RC-Setup.md).
+The CH7 (wheel) and CH9 (servo) channels are not in this PX4 list because they are read by ROS 2 nodes on the Pi, not by PX4. See [RC Setup](RC‐Setup).
 
 ### MAVLink primary stream
 
@@ -168,18 +168,18 @@ Lines that appear in both files but with different values flag tuning changes yo
 |---|---|---|
 | `Tools → Load from File` skips some lines | Type mismatch (loading INT into FLOAT-typed param). | Edit the offending lines — fix the `Type` column. |
 | Backup file is empty | QGC was not actually connected to the FCU when you saved. | Verify "MAVLink Connected" indicator first, then save again. |
-| `EKF2_EV_CTRL` reverts to `0` after restore | `vpe_fix.py` gate closed (drone armed in non-OFFBOARD). | Expected — see [Vision Pose Pipeline](Vision-Pose-Pipeline.md). |
+| `EKF2_EV_CTRL` reverts to `0` after restore | `vpe_fix.py` gate closed (drone armed in non-OFFBOARD). | Expected — see [Vision Pose Pipeline](Vision‐Pose‐Pipeline). |
 | Some calibration values don't restore | Sensor IDs (`CAL_ACC0_ID`) refer to a different IMU after a hardware swap. | Recalibrate via QGC; sensor IDs are tied to the physical chip. |
 
 ## See also
 
-- [PX4 Firmware](PX4-Firmware.md) — flashing the FMU-v6C `.bin`.
-- [PX4 Parameters](PX4-Parameters.md) — what `set_params.py` overrides at boot.
-- [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — the only param that flips at runtime.
-- [Sensor Calibration](Sensor-Calibration.md) — IMU / mag / accel calibration values.
+- [PX4 Firmware](PX4‐Firmware) — flashing the FMU-v6C `.bin`.
+- [PX4 Parameters](PX4‐Parameters) — what `set_params.py` overrides at boot.
+- [Vision Pose Pipeline](Vision‐Pose‐Pipeline) — the only param that flips at runtime.
+- [Sensor Calibration](Sensor‐Calibration) — IMU / mag / accel calibration values.
 
-**Related**: [PX4 Parameters](PX4-Parameters.md) · [PX4 Firmware](PX4-Firmware.md) · [RC Setup](RC-Setup.md) · [Operating Modes](Operating-Modes.md)
+**Related**: [PX4 Parameters](PX4‐Parameters) · [PX4 Firmware](PX4‐Firmware) · [RC Setup](RC‐Setup) · [Operating Modes](Operating‐Modes)
 
 ---
 
-◀ **Previous**: [PX4 Parameters](PX4-Parameters.md) · **Up**: [Home](Home.md) · **Next**: [Operating Modes](Operating-Modes.md) ▶
+◀ **Previous**: [PX4 Parameters](PX4‐Parameters) · **Up**: [Home](Home) · **Next**: [Operating Modes](Operating‐Modes) ▶

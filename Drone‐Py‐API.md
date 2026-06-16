@@ -217,7 +217,7 @@ drone.set_param('MPC_LAND_SPEED', 0.4)
 drone.set_param('COM_RCL_EXCEPT', 4)        # disable RC-lost failsafe
 ```
 
-See [PX4 Parameters](PX4-Parameters.md) for the full list of params we touch.
+See [PX4 Parameters](PX4‐Parameters) for the full list of params we touch.
 
 ## ArUco
 
@@ -272,7 +272,7 @@ drone.takeoff(1.0)
 
 ## I2C peripherals
 
-All of these go to the ATtiny at I2C address `0x30` on `/dev/i2c-1`. See [GPIO and I2C](GPIO-and-I2C.md) for the full register map.
+All of these go to the ATtiny at I2C address `0x30` on `/dev/i2c-1`. See [GPIO and I2C](GPIO‐and‐I2C) for the full register map.
 
 ### `set_servo_angle(angle: int)`
 
@@ -303,7 +303,7 @@ t_dc, t_main = drone.read_temperature()
 
 ## LED strip
 
-See [LED Strip](LED-Strip.md) for hardware details.
+See [LED Strip](LED‐Strip) for hardware details.
 
 ### Constants
 
@@ -380,13 +380,13 @@ drone.safe_land(x=0, y=0)
 
 ## See also
 
-- [Motion Control](Motion-Control.md) — practical recipes built on these functions.
-- [LED Strip](LED-Strip.md), [GPIO and I2C](GPIO-and-I2C.md) — peripherals in depth.
-- [Simple Offboard](Simple-Offboard.md) — what `/navigate` and `/land` do server-side.
-- [PX4 Parameters](PX4-Parameters.md) — for `set_param` targets.
+- [Motion Control](Motion‐Control) — practical recipes built on these functions.
+- [LED Strip](LED‐Strip), [GPIO and I2C](GPIO‐and‐I2C) — peripherals in depth.
+- [Simple Offboard](Simple‐Offboard) — what `/navigate` and `/land` do server-side.
+- [PX4 Parameters](PX4‐Parameters) — for `set_param` targets.
 
-**Related**: [Motion Control](Motion-Control.md) · [Code Examples](Code-Examples.md) · [Simple Offboard](Simple-Offboard.md) · [LED Strip](LED-Strip.md) · [ArUco Markers](ArUco-Markers.md)
+**Related**: [Motion Control](Motion‐Control) · [Code Examples](Code‐Examples) · [Simple Offboard](Simple‐Offboard) · [LED Strip](LED‐Strip) · [ArUco Markers](ArUco‐Markers)
 
 ---
 
-◀ **Previous**: [ROS 2 and Python](ROS-2-and-Python.md) · **Up**: [Home](Home.md) · **Next**: [Motion Control](Motion-Control.md) ▶
+◀ **Previous**: [ROS 2 and Python](ROS‐2‐and‐Python) · **Up**: [Home](Home) · **Next**: [Motion Control](Motion‐Control) ▶

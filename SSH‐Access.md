@@ -15,7 +15,7 @@ In AP fallback mode the drone is at `192.168.11.1`:
 ssh lb@192.168.11.1
 ```
 
-If the connection times out, your workstation is almost certainly on a different Wi-Fi. See [Wi-Fi-Connection](Wi-Fi-Connection.md#common-errors).
+If the connection times out, your workstation is almost certainly on a different Wi-Fi. See [Wi-Fi-Connection](Wi‐Fi‐Connection#common-errors).
 
 ## VS Code Remote-SSH
 
@@ -94,7 +94,7 @@ Then watch the log:
 sshpass -p lb ssh lb@<drone-ip> 'tail -f /tmp/bumblebee.log'
 ```
 
-See [System-Services › bumblebee.service](System-Services.md#bumblebeeservice) for the unit definition.
+See [System-Services › bumblebee.service](System‐Services#bumblebeeservice) for the unit definition.
 
 ## Reading Logs
 
@@ -158,7 +158,7 @@ PasswordAuthentication no
 
 | Message | Cause | Fix |
 |---|---|---|
-| `Connection timed out` | Your workstation is on a different Wi-Fi than the drone | Join the same network the drone is configured for; see [Wi-Fi-Connection](Wi-Fi-Connection.md) |
+| `Connection timed out` | Your workstation is on a different Wi-Fi than the drone | Join the same network the drone is configured for; see [Wi-Fi-Connection](Wi‐Fi‐Connection) |
 | `Permission denied (publickey)` | Drone disabled password auth, your key is missing | Use `ssh-copy-id` or re-enable password auth |
 | `Host key verification failed` | Re-flashed SD card → new host key | `ssh-keygen -R <drone-ip>` then reconnect |
 | `kex_exchange_identification: ...` | sshd not up yet (drone still booting) | Wait 30 s after power-on |
@@ -166,12 +166,12 @@ PasswordAuthentication no
 
 ## What to Read Next
 
-- Verify the stack is healthy: [System-Self-Check](System-Self-Check.md)
-- View the camera in your browser: [Video-Stream](Video-Stream.md)
-- Understand the systemd boot order: [System-Services](System-Services.md)
+- Verify the stack is healthy: [System-Self-Check](System‐Self‐Check)
+- View the camera in your browser: [Video-Stream](Video‐Stream)
+- Understand the systemd boot order: [System-Services](System‐Services)
 
-**Related**: [Wi Fi Connection](Wi-Fi-Connection.md) · [System Self Check](System-Self-Check.md) · [System Services](System-Services.md) · [Troubleshooting](Troubleshooting.md)
+**Related**: [Wi Fi Connection](Wi‐Fi‐Connection) · [System Self Check](System‐Self‐Check) · [System Services](System‐Services) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [Wi-Fi Connection](Wi-Fi-Connection.md) · **Up**: [Home](Home.md) · **Next**: [System Self-Check](System-Self-Check.md) ▶
+◀ **Previous**: [Wi-Fi Connection](Wi‐Fi‐Connection) · **Up**: [Home](Home) · **Next**: [System Self-Check](System‐Self‐Check) ▶

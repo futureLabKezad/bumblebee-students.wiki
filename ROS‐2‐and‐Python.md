@@ -119,7 +119,7 @@ def main():
     exec.spin()
 ```
 
-This is the pattern `drone.py` uses — see `_init()` in `~/ros2_ws/src/bumblebee/examples/drone.py` lines 294-325. The C++ flight core `simple_offboard` uses the same pattern with two callback groups, documented in [Simple Offboard](Simple-Offboard.md).
+This is the pattern `drone.py` uses — see `_init()` in `~/ros2_ws/src/bumblebee/examples/drone.py` lines 294-325. The C++ flight core `simple_offboard` uses the same pattern with two callback groups, documented in [Simple Offboard](Simple‐Offboard).
 
 **Pattern B — call from `main()`, not from a callback:**
 
@@ -143,7 +143,7 @@ except tf2_ros.TransformException as e:
     self.get_logger().warn('TF lookup failed: %s' % e)
 ```
 
-The C++ flight core uses the same trick — `rclcpp::Time(0, 0, RCL_ROS_TIME)`. See [Simple Offboard](Simple-Offboard.md) and [TF Frames](TF-Frames.md).
+The C++ flight core uses the same trick — `rclcpp::Time(0, 0, RCL_ROS_TIME)`. See [Simple Offboard](Simple‐Offboard) and [TF Frames](TF‐Frames).
 
 ## Bash one-liners for inspection
 
@@ -191,18 +191,18 @@ source /opt/ros/jazzy/setup.bash
 | `Service call hangs forever` | Synchronous service call from inside another callback on a single-threaded executor. | Use `MultiThreadedExecutor` with `ReentrantCallbackGroup`, or call from outside callbacks. |
 | `ros2: command not found` | ROS 2 environment not sourced in your shell. | `source /opt/ros/jazzy/setup.bash` |
 | `Package 'bumblebee' not found` | `~/ros2_ws/install/setup.bash` not sourced. | `source ~/ros2_ws/install/setup.bash` after the system one. |
-| `more than one node found with name` | MAVROS 2.x plugins reuse the `/mavros/mavros` name across ~11 plugin instances. | Cosmetic. See [MAVROS Integration](MAVROS-Integration.md). |
-| `Parameter set rejected` on `/mavros/mavros` | MAVROS intercepts `SetParameters` and forwards to PX4. Some params are read-only. | Use `ros2 service call /mavros/mavros/set mavros_msgs/srv/ParamSetV2 ...` or edit `/home/lb/mavros_params.yaml`. See [PX4 Parameters](PX4-Parameters.md). |
+| `more than one node found with name` | MAVROS 2.x plugins reuse the `/mavros/mavros` name across ~11 plugin instances. | Cosmetic. See [MAVROS Integration](MAVROS‐Integration). |
+| `Parameter set rejected` on `/mavros/mavros` | MAVROS intercepts `SetParameters` and forwards to PX4. Some params are read-only. | Use `ros2 service call /mavros/mavros/set mavros_msgs/srv/ParamSetV2 ...` or edit `/home/lb/mavros_params.yaml`. See [PX4 Parameters](PX4‐Parameters). |
 
 ## Next
 
-- [Drone Py API](Drone-Py-API.md) — the public surface of the library.
-- [Motion Control](Motion-Control.md) — how to drive the drone with the API.
-- [ROS 2 Graph](ROS-2-Graph.md) — full topic / service map on Bumblebee.
-- [Simple Offboard](Simple-Offboard.md) — the C++ flight core, for when you want to know what `navigate` actually does.
+- [Drone Py API](Drone‐Py‐API) — the public surface of the library.
+- [Motion Control](Motion‐Control) — how to drive the drone with the API.
+- [ROS 2 Graph](ROS‐2‐Graph) — full topic / service map on Bumblebee.
+- [Simple Offboard](Simple‐Offboard) — the C++ flight core, for when you want to know what `navigate` actually does.
 
-**Related**: [Programming Introduction](Programming-Introduction.md) · [Drone Py API](Drone-Py-API.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md) · [Glossary](Glossary.md)
+**Related**: [Programming Introduction](Programming‐Introduction) · [Drone Py API](Drone‐Py‐API) · [ROS 2 Graph](ROS‐2‐Graph) · [MAVROS Integration](MAVROS‐Integration) · [Glossary](Glossary)
 
 ---
 
-◀ **Previous**: [Programming Introduction](Programming-Introduction.md) · **Up**: [Home](Home.md) · **Next**: [Drone Py API](Drone-Py-API.md) ▶
+◀ **Previous**: [Programming Introduction](Programming‐Introduction) · **Up**: [Home](Home) · **Next**: [Drone Py API](Drone‐Py‐API) ▶

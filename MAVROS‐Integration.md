@@ -3,14 +3,14 @@
 MAVROS 2.14.0 is the bridge between our ROS 2 graph and PX4. It is the most-quirky moving part in the stack, and most of those quirks come from being a port of a ROS 1 codebase to ROS 2. This page collects the things you have to know to write code that actually receives data and writes parameters successfully.
 
 **Package**: `ros-jazzy-mavros 2.14.0-1noble.20260125` (apt).
-**Process**: `mavros_node`, started from [Launch-Pipeline § MAVROS node](Launch-Pipeline.md#mavros-node).
+**Process**: `mavros_node`, started from [Launch-Pipeline § MAVROS node](Launch‐Pipeline#mavros-node).
 **Config**: `/home/lb/mavros_params.yaml` (external YAML, intentionally outside the colcon workspace).
 
 Related:
-- [System-Architecture](System-Architecture.md)
-- [Simple-Offboard](Simple-Offboard.md) — the C++ node that lives directly above MAVROS
-- [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md) — uses MAVROS vision_pose plugin
-- [TF-Frames](TF-Frames.md) — relies on MAVROS `tf.send: true`
+- [System-Architecture](System‐Architecture)
+- [Simple-Offboard](Simple‐Offboard) — the C++ node that lives directly above MAVROS
+- [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline) — uses MAVROS vision_pose plugin
+- [TF-Frames](TF‐Frames) — relies on MAVROS `tf.send: true`
 
 ## The two-node split
 
@@ -23,7 +23,7 @@ MAVROS 2.x ships as a single OS process (`mavros_node`) that **exposes two ROS 2
 
 This is the single biggest source of "I copied the ROS 1 tutorial and nothing publishes" bugs. In ROS 1 / MAVROS 1, all topics lived under `/mavros/...`. In MAVROS 2, plugins live one namespace deeper, under `/mavros/mavros/...`.
 
-That's also why `simple_offboard` has six remappings (see [Launch-Pipeline § the six remappings](Launch-Pipeline.md#the-six-remappings--why-they-are-critical)):
+That's also why `simple_offboard` has six remappings (see [Launch-Pipeline § the six remappings](Launch‐Pipeline#the-six-remappings--why-they-are-critical)):
 
 | Legacy name (ROS 1 / MAVROS 1) | Real MAVROS 2 name |
 |---|---|
@@ -188,7 +188,7 @@ pose_sub_ = create_subscription<geometry_msgs::msg::PoseStamped>(
     pose_cb);
 ```
 
-See [Simple-Offboard § Subscriptions](Simple-Offboard.md#subscriptions-with-custom-qos) for the real code.
+See [Simple-Offboard § Subscriptions](Simple‐Offboard#subscriptions-with-custom-qos) for the real code.
 
 ## Vision pose: `/mavros/mavros/pose_cov`, NOT `/mavros/vision_pose/pose`
 
@@ -208,7 +208,7 @@ self.vpe_pub = self.create_publisher(
     PoseWithCovarianceStamped, '/mavros/mavros/pose_cov', 1)
 ```
 
-Full details in [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md).
+Full details in [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline).
 
 ## PX4 parameter writes
 
@@ -299,8 +299,8 @@ Things that are *not* normal:
 | Baud rate quirk | 115200 → `VER: timeout` lines are expected, harmless |
 | Plugin allowlist | Add to YAML, restart `bumblebee.service` |
 
-**Related**: [Simple Offboard](Simple-Offboard.md) · [System Architecture](System-Architecture.md) · [PX4 Parameters](PX4-Parameters.md) · [TF Frames](TF-Frames.md) · [ROS 2 Graph](ROS-2-Graph.md)
+**Related**: [Simple Offboard](Simple‐Offboard) · [System Architecture](System‐Architecture) · [PX4 Parameters](PX4‐Parameters) · [TF Frames](TF‐Frames) · [ROS 2 Graph](ROS‐2‐Graph)
 
 ---
 
-◀ **Previous**: [Simple Offboard](Simple-Offboard.md) · **Up**: [Home](Home.md) · **Next**: [TF Frames](TF-Frames.md) ▶
+◀ **Previous**: [Simple Offboard](Simple‐Offboard) · **Up**: [Home](Home) · **Next**: [TF Frames](TF‐Frames) ▶

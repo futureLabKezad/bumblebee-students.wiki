@@ -33,7 +33,7 @@ sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')
 import drone
 ```
 
-That two-line preamble is the entry point for every flight script. After it you have access to `drone.takeoff()`, `drone.fly_to()`, `drone.set_led()`, and everything else covered in [Drone Py API](Drone-Py-API.md).
+That two-line preamble is the entry point for every flight script. After it you have access to `drone.takeoff()`, `drone.fly_to()`, `drone.set_led()`, and everything else covered in [Drone Py API](Drone‐Py‐API).
 
 The very first time you call any `drone.*` function, the module lazily initialises `rclpy`, creates a hidden ROS 2 node named `flight`, and connects to half a dozen service servers. This takes about one second. Subsequent calls are fast.
 
@@ -115,20 +115,20 @@ sshpass -p lb ssh lb@<drone-ip> \
 |---|---|---|
 | `ModuleNotFoundError: No module named 'drone'` | You forgot the `sys.path.insert` line, or you typed the path wrong. | Copy the two-line preamble verbatim. |
 | `ModuleNotFoundError: No module named 'rclpy'` | You ran `python3 hello.py` without sourcing ROS 2. | `source /opt/ros/jazzy/setup.bash` first. |
-| `Service /navigate not available` | `bumblebee.service` is down or `simple_offboard` crashed. | `systemctl status bumblebee` and `tail -f /tmp/bumblebee.log`. See [Troubleshooting](Troubleshooting.md). |
+| `Service /navigate not available` | `bumblebee.service` is down or `simple_offboard` crashed. | `systemctl status bumblebee` and `tail -f /tmp/bumblebee.log`. See [Troubleshooting](Troubleshooting). |
 | `Service /navigate timed out` | Arming took longer than 5 s and you called `navigate()` instead of `navigate_wait()` with `auto_arm=True`. | Use `takeoff()` for the first climb (it has a 30 s timeout). |
-| Script runs but drone does not move | Wrong frame, `auto_arm=False`, or PX4 not in `OFFBOARD`. Check `drone.print_pos()` between calls. | See [Motion Control](Motion-Control.md). |
-| `Position did not stabilize` | EKF2 has not converged on a vision fix. | Make sure ArUco markers are visible. See [ArUco Markers](ArUco-Markers.md). |
+| Script runs but drone does not move | Wrong frame, `auto_arm=False`, or PX4 not in `OFFBOARD`. Check `drone.print_pos()` between calls. | See [Motion Control](Motion‐Control). |
+| `Position did not stabilize` | EKF2 has not converged on a vision fix. | Make sure ArUco markers are visible. See [ArUco Markers](ArUco‐Markers). |
 | Edit you made to the script reverted | The next `colcon build` copied the old source tree version over your install. | Also copy your script into `~/ros2_ws/src/bumblebee/examples/`. |
 
 ## Next
 
-- [ROS 2 and Python](ROS-2-and-Python.md) — the bits of ROS 2 you need to understand the stack.
-- [Drone Py API](Drone-Py-API.md) — the complete `drone` module reference.
-- [Motion Control](Motion-Control.md) — practical flight recipes.
+- [ROS 2 and Python](ROS‐2‐and‐Python) — the bits of ROS 2 you need to understand the stack.
+- [Drone Py API](Drone‐Py‐API) — the complete `drone` module reference.
+- [Motion Control](Motion‐Control) — practical flight recipes.
 
-**Related**: [ROS 2 and Python](ROS-2-and-Python.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [SSH Access](SSH-Access.md)
+**Related**: [ROS 2 and Python](ROS‐2‐and‐Python) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples) · [SSH Access](SSH‐Access)
 
 ---
 
-◀ **Previous**: [System Services](System-Services.md) · **Up**: [Home](Home.md) · **Next**: [ROS 2 and Python](ROS-2-and-Python.md) ▶
+◀ **Previous**: [System Services](System‐Services) · **Up**: [Home](Home) · **Next**: [ROS 2 and Python](ROS‐2‐and‐Python) ▶

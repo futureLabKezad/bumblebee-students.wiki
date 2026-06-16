@@ -7,7 +7,7 @@ Alphabetical reference of terms used in this wiki. Each entry is 1–2 sentences
 | **ArUco marker** | A square fiducial marker with a black border and a binary pattern that encodes an integer ID. Bumblebee uses the `DICT_4X4_100` dictionary and a printed map of 7 markers ([0, 1, 2, 3, 11, 12, 13]). |
 | **base_link** | The TF frame attached to the FCU body, axes aligned with the airframe (X forward, Y left, Z up). Published by MAVROS when `tf.send=true`. |
 | **body** | A yaw-only rotation of `base_link`, published by `simple_offboard`. Used as `frame_id='body'` for "move forward 1 m" commands without tilting the target by the current pitch/roll. |
-| **callback group** | An rclcpp/rclpy mechanism that controls which callbacks may run concurrently. Bumblebee uses two groups so that a blocking service handler does not deadlock its own service-client futures. See [simple_offboard](Simple-Offboard.md). |
+| **callback group** | An rclcpp/rclpy mechanism that controls which callbacks may run concurrently. Bumblebee uses two groups so that a blocking service handler does not deadlock its own service-client futures. See [simple_offboard](Simple‐Offboard). |
 | **colcon** | The ROS 2 build tool (replaces `catkin_make`). Invoked as `colcon build --packages-select bumblebee --cmake-args -DCMAKE_BUILD_TYPE=Release` on the drone. |
 | **EKF2** | PX4's Extended Kalman Filter (variant 2), running on the FCU. Fuses IMU + magnetometer + barometer + (in our case) vision pose to produce a single best estimate of position and attitude. |
 | **FCU** | Flight Control Unit — the autopilot hardware (Pixhawk-class) running PX4 firmware. Connected to the Pi 5 over UART. |
@@ -34,12 +34,12 @@ Alphabetical reference of terms used in this wiki. Each entry is 1–2 sentences
 
 ## Related reading
 
-- [Introduction](Introduction.md) — the stack diagram showing how these terms connect
-- [Drone Py API](Drone-Py-API.md) — the Python entry points (`navigate`, `takeoff`, `safe_land`)
-- [Simple Offboard](Simple-Offboard.md) — how the C++ node uses callback groups and TF2 internally
+- [Introduction](Introduction) — the stack diagram showing how these terms connect
+- [Drone Py API](Drone‐Py‐API) — the Python entry points (`navigate`, `takeoff`, `safe_land`)
+- [Simple Offboard](Simple‐Offboard) — how the C++ node uses callback groups and TF2 internally
 
-**Related**: [ROS 2 and Python](ROS-2-and-Python.md) · [MAVROS Integration](MAVROS-Integration.md) · [TF Frames](TF-Frames.md) · [System Architecture](System-Architecture.md)
+**Related**: [ROS 2 and Python](ROS‐2‐and‐Python) · [MAVROS Integration](MAVROS‐Integration) · [TF Frames](TF‐Frames) · [System Architecture](System‐Architecture)
 
 ---
 
-◀ **Previous**: [Quick Start](Quick-Start.md) · **Up**: [Home](Home.md) · **Next**: [Safety](Safety.md) ▶
+◀ **Previous**: [Quick Start](Quick‐Start) · **Up**: [Home](Home) · **Next**: [Safety](Safety) ▶

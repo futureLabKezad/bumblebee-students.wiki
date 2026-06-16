@@ -8,7 +8,7 @@ You can inspect the live ROS 2 graph, TF tree, and camera streams in three ways:
 | `rviz2` / `rqt` GUIs | On your workstation | ROS 2 Jazzy installed locally and on the same Wi-Fi |
 | Browser via `rosbridge` + MJPEG | Any browser | Drone is reachable at `<drone-ip>` |
 
-See also: [Video Stream](Video-Stream.md) for the simplest browser path, [TF Frames](TF-Frames.md) for the frame tree explained.
+See also: [Video Stream](Video‐Stream) for the simplest browser path, [TF Frames](TF‐Frames) for the frame tree explained.
 
 ## Method 1 — command line on the drone
 
@@ -141,7 +141,7 @@ For "I just want to see the camera", the MJPEG server on port `8080` is simpler 
 | ArUco overlay | `http://<drone-ip>:8080/stream?topic=/aruco_detect/debug` |
 | Second camera | `http://<drone-ip>:8080/stream?topic=/second_camera/image_raw` |
 
-See [Video Stream](Video-Stream.md) for the full list of endpoints.
+See [Video Stream](Video‐Stream) for the full list of endpoints.
 
 ## Common Errors
 
@@ -151,9 +151,9 @@ See [Video Stream](Video-Stream.md) for the full list of endpoints.
 | `ros2 node list` is empty on your workstation | Wi-Fi mismatch — your workstation is on a different network from the drone | `ifconfig` on your workstation, confirm your workstation IP is on the same subnet as the drone |
 | `ros2 node list` is empty on your workstation, IPs are fine | macOS firewall is blocking UDP discovery | System Settings → Network → Firewall → allow `python3` and `ros2` |
 | `ros2 topic hz /main_camera/image_raw` reports 0 Hz | `camera_fix.py` is dead, or you're on the wrong network | On the drone: `ros2 node list \| grep camera_fix`. On your workstation: confirm domain + RMW. |
-| `ros2 run tf2_ros tf2_echo map base_link` says "Could not find a transform" | EKF2 has not yet converged on a position, or `tf.send` is off | Make sure `vpe_fix` is publishing — `ros2 topic hz /mavros/mavros/pose_cov`. See [MAVROS Integration](MAVROS-Integration.md) for `tf.send: true`. |
+| `ros2 run tf2_ros tf2_echo map base_link` says "Could not find a transform" | EKF2 has not yet converged on a position, or `tf.send` is off | Make sure `vpe_fix` is publishing — `ros2 topic hz /mavros/mavros/pose_cov`. See [MAVROS Integration](MAVROS‐Integration) for `tf.send: true`. |
 | `view_frames` writes an empty PDF | Same as above — no TF data flowing | Wait until the drone is localised on at least one marker |
-| `rqt_graph` shows duplicate `/mavros` nodes | MAVROS 2.x runs as two ROS nodes inside one process (`/mavros` + `/mavros/mavros`) | Expected — see [MAVROS Integration](MAVROS-Integration.md) |
+| `rqt_graph` shows duplicate `/mavros` nodes | MAVROS 2.x runs as two ROS nodes inside one process (`/mavros` + `/mavros/mavros`) | Expected — see [MAVROS Integration](MAVROS‐Integration) |
 | Image displays in rviz are extremely slow | rviz is decoding 10 Hz RGB over Wi-Fi — fine | Use the MJPEG browser stream for low-latency visual; rviz for TF + 3D plot |
 | `ros2 daemon stop` doesn't help | macOS sometimes keeps an old domain. Stale router cache. | `ros2 daemon stop && ros2 daemon start && ros2 node list` |
 
@@ -178,8 +178,8 @@ http://<drone-ip>:8080/stream?topic=/aruco_detect/debug
 ws://<drone-ip>:9090                                    # rosbridge
 ```
 
-**Related**: [ROS 2 Graph](ROS-2-Graph.md) · [TF Frames](TF-Frames.md) · [Logs](Logs.md) · [Camera](Camera.md)
+**Related**: [ROS 2 Graph](ROS‐2‐Graph) · [TF Frames](TF‐Frames) · [Logs](Logs) · [Camera](Camera)
 
 ---
 
-◀ **Previous**: [Code Examples](Code-Examples.md) · **Up**: [Home](Home.md) · **Next**: [Simulator](Simulator.md) ▶
+◀ **Previous**: [Code Examples](Code‐Examples) · **Up**: [Home](Home) · **Next**: [Simulator](Simulator) ▶

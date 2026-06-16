@@ -9,11 +9,11 @@ The Bumblebee exposes its camera feeds over plain HTTP MJPEG, so any browser on 
 | `ros_mjpeg_server.py` | `~/ros2_ws/install/bumblebee/lib/bumblebee/` | `0.0.0.0:8080` (HTTP / MJPEG) |
 | `rosbridge_websocket` | rosbridge_suite | `0.0.0.0:9090` (WebSocket) |
 
-Both are started by `bumblebee.launch.py`. If they aren't responding, the most common cause is that `bumblebee.service` is not running — check first with `systemctl status bumblebee` ([System-Self-Check](System-Self-Check.md)).
+Both are started by `bumblebee.launch.py`. If they aren't responding, the most common cause is that `bumblebee.service` is not running — check first with `systemctl status bumblebee` ([System-Self-Check](System‐Self‐Check)).
 
 ## Endpoints
 
-Open these in any browser while your workstation is on the same Wi-Fi as the drone (see [Wi-Fi-Connection](Wi-Fi-Connection.md)). In AP fallback mode, replace `<drone-ip>` with `192.168.11.1`.
+Open these in any browser while your workstation is on the same Wi-Fi as the drone (see [Wi-Fi-Connection](Wi‐Fi‐Connection)). In AP fallback mode, replace `<drone-ip>` with `192.168.11.1`.
 
 ### Live MJPEG streams
 
@@ -56,7 +56,7 @@ The downward camera is the perception sensor. It is intentionally throttled to *
 
 The forward camera does not run through `camera_fix.py` and streams at its native frame rate.
 
-> Background: the PiSP image-signal processor on the Pi 5 emits YUYV with a 5-row repeating tile pattern when fed from the OV5647 sensors at certain resolutions. `camera_fix.py` extracts every 5th row and converts YUYV→RGB, sacrificing vertical resolution for a usable image. See [Camera](Camera.md) for the full pipeline.
+> Background: the PiSP image-signal processor on the Pi 5 emits YUYV with a 5-row repeating tile pattern when fed from the OV5647 sensors at certain resolutions. `camera_fix.py` extracts every 5th row and converts YUYV→RGB, sacrificing vertical resolution for a usable image. See [Camera](Camera) for the full pipeline.
 
 ## Watching from a Script
 
@@ -105,18 +105,18 @@ If `ros2 topic hz` shows 0 Hz but `ros2 topic list` includes the topic, no publi
 | First frame appears, then frozen | Wrong topic name in URL | Check spelling, see endpoints table |
 | `Connection refused` on :8080 | `ros_mjpeg_server.py` didn't start | `grep mjpeg /tmp/bumblebee.log` |
 | Stream lags by several seconds | Wi-Fi RSSI low | Move closer to the access point your drone and workstation are using |
-| Stream shows but no ArUco overlay on `/main_camera/camera_markers` | `aruco_detect` node missing | Check `ros2 node list`, then [System-Self-Check](System-Self-Check.md) |
+| Stream shows but no ArUco overlay on `/main_camera/camera_markers` | `aruco_detect` node missing | Check `ros2 node list`, then [System-Self-Check](System‐Self‐Check) |
 | `/aruco_detect/debug` empty | No markers in frame, or `aruco_map` not configured | Confirm the default 7-marker map is loaded |
 | Vertical 5-row banding visible | `camera_fix` bypassed | Confirm `/main_camera_fix` is running |
 
 ## See Also
 
-- [System-Self-Check](System-Self-Check.md) — verify the stack and rates
-- [System-Services](System-Services.md) — every systemd unit and its log
-- [Wi-Fi-Connection](Wi-Fi-Connection.md) — reach the drone from your workstation
+- [System-Self-Check](System‐Self‐Check) — verify the stack and rates
+- [System-Services](System‐Services) — every systemd unit and its log
+- [Wi-Fi-Connection](Wi‐Fi‐Connection) — reach the drone from your workstation
 
-**Related**: [Camera](Camera.md) · [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · [System Services](System-Services.md) · [Visualization rviz rqt](Visualization-rviz-rqt.md)
+**Related**: [Camera](Camera) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [System Services](System‐Services) · [Visualization rviz rqt](Visualization‐rviz‐rqt)
 
 ---
 
-◀ **Previous**: [System Self-Check](System-Self-Check.md) · **Up**: [Home](Home.md) · **Next**: [System Services](System-Services.md) ▶
+◀ **Previous**: [System Self-Check](System‐Self‐Check) · **Up**: [Home](Home) · **Next**: [System Services](System‐Services) ▶

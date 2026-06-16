@@ -4,7 +4,7 @@ PX4 stores hundreds of tuning, safety, and feature parameters in its flash. Bumb
 
 This page documents which parameters are forced from the companion computer, which are left alone, and how to inspect or change them at runtime.
 
-> The parameters on this page are **runtime overrides**. The full flash snapshot of every persisted parameter on the lab drone is in `bumblebee.params` (PX4 Pro 1.16.1, FMU-v6C). See [PX4 Params Backup](PX4-Params-Backup.md) for the ground-truth table and [PX4 Firmware](PX4-Firmware.md) for board/firmware identity.
+> The parameters on this page are **runtime overrides**. The full flash snapshot of every persisted parameter on the lab drone is in `bumblebee.params` (PX4 Pro 1.16.1, FMU-v6C). See [PX4 Params Backup](PX4‐Params‐Backup) for the ground-truth table and [PX4 Firmware](PX4‐Firmware) for board/firmware identity.
 
 ## How parameters are applied
 
@@ -86,7 +86,7 @@ EKF2 sensor-fusion parameters (`EKF2_AID_MASK`, `EKF2_HGT_MODE`, `EKF2_EV_DELAY`
 # PX4 uses its saved flash parameters (optical flow mode).
 ```
 
-The single EKF2 parameter that does change at runtime is **`EKF2_EV_CTRL`**. It is toggled between `0` (vision off) and `15` (vision XY+Z+yaw on) by the `vpe_fix.py` gate node based on ArUco quorum and yaw-lock status. See [Vision Pose Pipeline](Vision-Pose-Pipeline.md) for the gating logic.
+The single EKF2 parameter that does change at runtime is **`EKF2_EV_CTRL`**. It is toggled between `0` (vision off) and `15` (vision XY+Z+yaw on) by the `vpe_fix.py` gate node based on ArUco quorum and yaw-lock status. See [Vision Pose Pipeline](Vision‐Pose‐Pipeline) for the gating logic.
 
 | EKF2 parameter | Owner | Value at flight time |
 |---|---|---|
@@ -97,7 +97,7 @@ The single EKF2 parameter that does change at runtime is **`EKF2_EV_CTRL`**. It 
 | `EKF2_EV_POS_X/Y/Z` | PX4 flash | flash |
 | `EKF2_EV_CTRL` | `vpe_fix.py` | `0` ↔ `15` |
 
-Do **not** add `EKF2_*` keys to `set_params.py` — see [Known Issues](Known-Issues.md).
+Do **not** add `EKF2_*` keys to `set_params.py` — see [Known Issues](Known‐Issues).
 
 ## Reading a PX4 parameter
 
@@ -156,15 +156,15 @@ Do not call `drone.set_param('MPC_*', …)` mid-flight unless you understand the
 
 ## See also
 
-- [PX4 Firmware](PX4-Firmware.md) — board target, flash procedure.
-- [PX4 Params Backup](PX4-Params-Backup.md) — full snapshot of every persisted param.
-- [Operating Modes](Operating-Modes.md) — when each mode is active.
-- [MAVROS Integration](MAVROS-Integration.md) — how `/mavros/mavros/set` is plumbed.
-- [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — the only place `EKF2_EV_CTRL` changes.
-- [Known Issues](Known-Issues.md) — `EKF2_*` write attempts and other footguns.
+- [PX4 Firmware](PX4‐Firmware) — board target, flash procedure.
+- [PX4 Params Backup](PX4‐Params‐Backup) — full snapshot of every persisted param.
+- [Operating Modes](Operating‐Modes) — when each mode is active.
+- [MAVROS Integration](MAVROS‐Integration) — how `/mavros/mavros/set` is plumbed.
+- [Vision Pose Pipeline](Vision‐Pose‐Pipeline) — the only place `EKF2_EV_CTRL` changes.
+- [Known Issues](Known‐Issues) — `EKF2_*` write attempts and other footguns.
 
-**Related**: [PX4 Firmware](PX4-Firmware.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Sensor Calibration](Sensor-Calibration.md) · [MAVROS Integration](MAVROS-Integration.md)
+**Related**: [PX4 Firmware](PX4‐Firmware) · [PX4 Params Backup](PX4‐Params‐Backup) · [Sensor Calibration](Sensor‐Calibration) · [MAVROS Integration](MAVROS‐Integration)
 
 ---
 
-◀ **Previous**: [PX4 Firmware](PX4-Firmware.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Params Backup](PX4-Params-Backup.md) ▶
+◀ **Previous**: [PX4 Firmware](PX4‐Firmware) · **Up**: [Home](Home) · **Next**: [PX4 Params Backup](PX4‐Params‐Backup) ▶

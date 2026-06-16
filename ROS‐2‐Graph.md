@@ -3,10 +3,10 @@
 This is a live snapshot of the ROS 2 graph that runs on drone .3 (`<drone-ip>`) once `bumblebee.service` has been up for 30 s or more. It corresponds to what you see from `ros2 node list`, `ros2 topic list`, and `ros2 service list`.
 
 Related:
-- [System-Architecture](System-Architecture.md) — high-level picture
-- [Launch-Pipeline](Launch-Pipeline.md) — what starts everything
-- [MAVROS-Integration](MAVROS-Integration.md) — why some topics live under `/mavros/mavros/`
-- [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md) — the ArUco → VPE flow
+- [System-Architecture](System‐Architecture) — high-level picture
+- [Launch-Pipeline](Launch‐Pipeline) — what starts everything
+- [MAVROS-Integration](MAVROS‐Integration) — why some topics live under `/mavros/mavros/`
+- [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline) — the ArUco → VPE flow
 
 ## Node inventory (22 unique nodes)
 
@@ -78,7 +78,7 @@ These three QoS quirks are the most common cause of "I subscribed but nothing ca
 2. **Sensor topics under `/mavros/mavros/...` are BEST_EFFORT**. Subscribe with `rclcpp::SensorDataQoS()` in C++ or `QoSPresetProfiles.SENSOR_DATA.value` in Python. A default RELIABLE subscription gets zero messages.
 3. **`/tf_static` must be subscribed with TRANSIENT_LOCAL**. The default `tf2_ros` listener does this for you; if you manually echo it, use `ros2 topic echo /tf_static --qos-durability transient_local --once`.
 
-See [MAVROS-Integration § QoS](MAVROS-Integration.md#qos-rules-you-cannot-ignore) for the why.
+See [MAVROS-Integration § QoS](MAVROS‐Integration#qos-rules-you-cannot-ignore) for the why.
 
 ## Services
 
@@ -113,7 +113,7 @@ All defined in `bumblebee/srv/*.srv` (or `std_srvs` where noted).
 | `/mavros/mavros/land` | `mavros_msgs/CommandTOL` | Wraps MAV_CMD_NAV_LAND |
 | `/mavros/add_endpoint`, `/mavros/del_endpoint` | `mavros_msgs/EndpointAdd/Del` | Dynamic MAVLink endpoints |
 
-`/mavros/param/set` does **not** exist in MAVROS 2 — that's the ROS 1 name. The current name is `/mavros/mavros/set`. See [MAVROS-Integration § PX4 parameters](MAVROS-Integration.md#px4-parameter-writes).
+`/mavros/param/set` does **not** exist in MAVROS 2 — that's the ROS 1 name. The current name is `/mavros/mavros/set`. See [MAVROS-Integration § PX4 parameters](MAVROS‐Integration#px4-parameter-writes).
 
 ## Topics with non-default QoS — the cheat table
 
@@ -138,7 +138,7 @@ The whole reason `/qos_relay` exists is that rosbridge cannot bridge BEST_EFFORT
 
 You will see both `/mavros/local_position/pose` *and* `/mavros/mavros/pose` in `ros2 topic list`. They carry the same data — the MAVROS local_position plugin publishes its real output to `/mavros/mavros/pose` (BEST_EFFORT, the canonical topic in MAVROS 2), and then re-publishes a RELIABLE copy under the legacy ROS-1 name `/mavros/local_position/pose` for backward compatibility.
 
-For new code, subscribe to `/mavros/mavros/pose` with `SensorDataQoS()`. The legacy alias is only there to make old code work without remappings — which is exactly what `simple_offboard` uses (see [Simple-Offboard § subscriptions](Simple-Offboard.md#subscriptions-with-custom-qos)).
+For new code, subscribe to `/mavros/mavros/pose` with `SensorDataQoS()`. The legacy alias is only there to make old code work without remappings — which is exactly what `simple_offboard` uses (see [Simple-Offboard § subscriptions](Simple‐Offboard#subscriptions-with-custom-qos)).
 
 ## How to inspect at runtime
 
@@ -193,15 +193,15 @@ ros2 topic hz /mavros/mavros/pose --qos-reliability best_effort
 
 ## TF subgraph (for completeness)
 
-See [TF-Frames](TF-Frames.md) for the full coverage. Quick recap of the live tree:
+See [TF-Frames](TF‐Frames) for the full coverage. Quick recap of the live tree:
 
 <img width="1860" height="846" alt="Image Jun 1, 2026 at 11_46_34 AM" src="https://github.com/user-attachments/assets/619c2334-af28-46eb-b288-70f41ec1a114" />
 
 
 `map → base_link` is published by MAVROS when `tf.send: true` in `mavros_params.yaml`. Without that, the rest of the tree is orphaned.
 
-**Related**: [System Architecture](System-Architecture.md) · [Launch Pipeline](Launch-Pipeline.md) · [MAVROS Integration](MAVROS-Integration.md) · [Visualization rviz rqt](Visualization-rviz-rqt.md)
+**Related**: [System Architecture](System‐Architecture) · [Launch Pipeline](Launch‐Pipeline) · [MAVROS Integration](MAVROS‐Integration) · [Visualization rviz rqt](Visualization‐rviz‐rqt)
 
 ---
 
-◀ **Previous**: [Launch Pipeline](Launch-Pipeline.md) · **Up**: [Home](Home.md) · **Next**: [Simple Offboard](Simple-Offboard.md) ▶
+◀ **Previous**: [Launch Pipeline](Launch‐Pipeline) · **Up**: [Home](Home) · **Next**: [Simple Offboard](Simple‐Offboard) ▶

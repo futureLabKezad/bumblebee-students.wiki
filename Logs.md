@@ -2,7 +2,7 @@
 
 Every log surface on the Bumblebee drone and how to read it. The drone runs **ROS 2 Jazzy on a Raspberry Pi 5** at `<drone-ip>`.
 
-This page is the first stop when something doesn't work. Pair it with [Troubleshooting](Troubleshooting.md) for actionable flows and [Known Issues](Known-Issues.md) for things that look broken but are not.
+This page is the first stop when something doesn't work. Pair it with [Troubleshooting](Troubleshooting) for actionable flows and [Known Issues](Known‐Issues) for things that look broken but are not.
 
 ---
 
@@ -68,8 +68,8 @@ A healthy boot produces all of these within ~30 seconds of `systemctl restart bu
 | `Failed to load map file` | Wrong path to `map.txt` in `aruco.launch.py` |
 | `Connection refused` | A node started before its dependency (rare with `TimerAction` delays) |
 | `Service ... not available` | `simple_offboard` saw MAVROS service before MAVROS registered it; auto-retried |
-| `OSError: [Errno 98] Address already in use` | `sys_metrics` crash loop — see [Known Issues #4](Known-Issues.md) |
-| `VER: autopilot version service timeout` | Harmless, baud-115200 quirk — see [Known Issues #8](Known-Issues.md) |
+| `OSError: [Errno 98] Address already in use` | `sys_metrics` crash loop — see [Known Issues #4](Known‐Issues) |
+| `VER: autopilot version service timeout` | Harmless, baud-115200 quirk — see [Known Issues #8](Known‐Issues) |
 | `camera_fix: No frames received, recreating subscription...` | `v4l2_camera` died and the watchdog is recovering |
 
 ### Rotation
@@ -100,7 +100,7 @@ journalctl -u i2c-recover -n 50
 
 If you see `Active: activating (auto-restart)` in `systemctl status bumblebee`, the journal will show the traceback from the Python node that aborted before `ros2 launch` got to print anything to the log file.
 
-Cross-references for service files: [System-Services.md](System-Services.md).
+Cross-references for service files: [System-Services.md](System‐Services).
 
 ---
 
@@ -185,7 +185,7 @@ camera_fix: No frames received, recreating subscription...
 
 and re-subscribes. This usually means `v4l2_camera` itself died (it auto-respawns via `respawn=True, respawn_delay=3.0` in the launch file). Once or twice during startup is normal; a steady stream of these messages means the camera ribbon or `libcamerify` shim is broken — check `dmesg`.
 
-See [Camera](Camera.md) for the full pipeline.
+See [Camera](Camera) for the full pipeline.
 
 ---
 
@@ -216,7 +216,7 @@ Returns JSON:
 | `free_mb` | Below ~200 MB means swap thrashing is possible |
 | `cpu_pct_recent` | Pegged near 100 % during ArUco frames = `aruco_detect` is the hot path |
 
-Note: the same script is started **twice** by mistake (systemd unit + launch file). One copy crashes. See [Known Issues #4](Known-Issues.md).
+Note: the same script is started **twice** by mistake (systemd unit + launch file). One copy crashes. See [Known Issues #4](Known‐Issues).
 
 ---
 
@@ -266,10 +266,10 @@ ssh lb@<drone-ip> 'echo lb | sudo -S systemctl restart bumblebee'
 
 ---
 
-See also: [System-Services.md](System-Services.md) · [Troubleshooting.md](Troubleshooting.md) · [Known-Issues.md](Known-Issues.md)
+See also: [System-Services.md](System‐Services) · [Troubleshooting.md](Troubleshooting) · [Known-Issues.md](Known‐Issues)
 
-**Related**: [System Services](System-Services.md) · [Troubleshooting](Troubleshooting.md) · [Known Issues](Known-Issues.md) · [Launch Pipeline](Launch-Pipeline.md)
+**Related**: [System Services](System‐Services) · [Troubleshooting](Troubleshooting) · [Known Issues](Known‐Issues) · [Launch Pipeline](Launch‐Pipeline)
 
 ---
 
-◀ **Previous**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · **Up**: [Home](Home.md) · **Next**: [Known Issues](Known-Issues.md) ▶
+◀ **Previous**: [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · **Up**: [Home](Home) · **Next**: [Known Issues](Known‐Issues) ▶

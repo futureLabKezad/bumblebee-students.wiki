@@ -7,7 +7,7 @@ Bumblebee's electronics share a single battery. Sizing the BEC, understanding br
 | Property | Value |
 |---|---|
 | Chemistry | Lithium-polymer (LiPo) |
-| Cells | **6S** (six in series) — confirmed by `BAT1_N_CELLS = 6` in [PX4 Params Backup](PX4-Params-Backup.md) |
+| Cells | **6S** (six in series) — confirmed by `BAT1_N_CELLS = 6` in [PX4 Params Backup](PX4‐Params‐Backup) |
 | Nominal voltage | 22.2 V (3.7 V/cell × 6) |
 | Fully charged | 25.2 V (4.20 V/cell × 6) |
 | Storage charge | ~22.8 V (3.80 V/cell × 6) |
@@ -165,13 +165,13 @@ Always charge in a LiPo bag on a non-flammable surface. Never charge unattended.
 
 ## See also
 
-- [Safety](Safety.md) — LiPo handling rules
-- [Hardware Overview](Hardware-Overview.md) — full component list
-- [Assembly](Assembly.md) — physical wiring guide
-- [PX4 Params Backup](PX4-Params-Backup.md) — full battery / EKF2 / RC config snapshot
+- [Safety](Safety) — LiPo handling rules
+- [Hardware Overview](Hardware‐Overview) — full component list
+- [Assembly](Assembly) — physical wiring guide
+- [PX4 Params Backup](PX4‐Params‐Backup) — full battery / EKF2 / RC config snapshot
 
-**Related**: [Hardware Overview](Hardware-Overview.md) · [Assembly](Assembly.md) · [Known Issues](Known-Issues.md) · [Safety](Safety.md)
+**Related**: [Hardware Overview](Hardware‐Overview) · [Assembly](Assembly) · [Known Issues](Known‐Issues) · [Safety](Safety)
 
 ---
 
-◀ **Previous**: [Assembly](Assembly.md) · **Up**: [Home](Home.md) · **Next**: [Sensor Calibration](Sensor-Calibration.md) ▶
+◀ **Previous**: [Assembly](Assembly) · **Up**: [Home](Home) · **Next**: [Sensor Calibration](Sensor‐Calibration) ▶

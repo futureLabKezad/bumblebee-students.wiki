@@ -2,7 +2,7 @@
 
 Actionable flows for the most common failure modes on Bumblebee (ROS 2 Jazzy on Raspberry Pi 5, `<drone-ip>`). Each section is one symptom: try the checks top-to-bottom, the first hit wins.
 
-For an inventory of confirmed quirks (things that look broken but are working as intended), see [Known Issues](Known-Issues.md). For where to read what, see [Logs](Logs.md).
+For an inventory of confirmed quirks (things that look broken but are working as intended), see [Known Issues](Known‐Issues). For where to read what, see [Logs](Logs).
 
 ---
 
@@ -47,7 +47,7 @@ Long-press the power switch (5 s) to force-reboot. Wait ~30 s for the systemd bo
 
 If you have a USB-UART adapter, you can attach to `/dev/ttyAMA0` directly. Power the drone, baud 115200. You'll see Ubuntu's tty login prompt.
 
-See [Wi-Fi-Connection.md](Wi-Fi-Connection.md) for the full network model.
+See [Wi-Fi-Connection.md](Wi‐Fi‐Connection) for the full network model.
 
 ---
 
@@ -79,7 +79,7 @@ sshpass -p lb ssh lb@<drone-ip> 'systemctl status bumblebee --no-pager -l'
 
 `/tmp/bumblebee.log` may have output from the previous attempt that the journal doesn't capture (since the journal logs only what systemd sees during start, not what `ros2 launch` prints once running).
 
-See [Logs.md](Logs.md) for log surfaces.
+See [Logs.md](Logs) for log surfaces.
 
 ---
 
@@ -138,7 +138,7 @@ Look at the FCU board. It has its own LED (typically solid blue + blinking green
 
 ### 3. Is the baud right?
 
-It must be **115200** — see [Known Issues #2](Known-Issues.md). Verify:
+It must be **115200** — see [Known Issues #2](Known‐Issues). Verify:
 
 ```bash
 ssh lb@<drone-ip> 'cat /home/lb/mavros_params.yaml | grep fcu_url'
@@ -207,7 +207,7 @@ In `map.txt`, each marker line is:
 
 `length_m` is the **side of the black square**, NOT including the white border. Measure with a ruler in meters. If you put `0.176` in `map.txt` but the black square is actually 0.20 m, the drone's range estimate will be off by ~14 %.
 
-See [Sensor-Calibration.md](Sensor-Calibration.md) and the default ArUco map note in `MEMORY/project_aruco_map_default.md`.
+See [Sensor-Calibration.md](Sensor‐Calibration) and the default ArUco map note in `MEMORY/project_aruco_map_default.md`.
 
 ### 4. Lighting
 
@@ -281,7 +281,7 @@ ros2 topic hz /aruco_detect/markers
 
 ### 4. Camera calibration is the default placeholder
 
-See [Known Issues #6](Known-Issues.md). 5–10 cm of accumulated drift over a 7-marker trajectory can come from this alone.
+See [Known Issues #6](Known‐Issues). 5–10 cm of accumulated drift over a 7-marker trajectory can come from this alone.
 
 ---
 
@@ -312,7 +312,7 @@ If missing — check `/tmp/bumblebee.log` for the Python traceback.
 
 `dmesg | grep -i ov5647` — `failed to start sensor` means the CSI ribbon connector lifted. Power down, reseat, power up.
 
-See [Camera.md](Camera.md) for the full pipeline.
+See [Camera.md](Camera) for the full pipeline.
 
 ---
 
@@ -383,21 +383,21 @@ nmap -p 8080 <drone-ip>
 
 Should be `open`. If `closed` or `filtered`, the server isn't bound.
 
-See [Video-Stream.md](Video-Stream.md) for the stream architecture.
+See [Video-Stream.md](Video‐Stream) for the stream architecture.
 
 ---
 
 ## When in doubt
 
-1. **Read the log** — `tail -f /tmp/bumblebee.log` ([Logs.md](Logs.md)).
+1. **Read the log** — `tail -f /tmp/bumblebee.log` ([Logs.md](Logs)).
 2. **Restart the stack** — `sudo systemctl restart bumblebee`.
 3. **Reboot the drone** — clears I2C / camera / UART issues.
-4. **Capture a bug report** — see [Logs.md](Logs.md) "Capturing a full bug report".
+4. **Capture a bug report** — see [Logs.md](Logs) "Capturing a full bug report".
 
-If the behavior survives reboot **and** is documented in [Known Issues](Known-Issues.md), it's a known quirk; don't keep digging.
+If the behavior survives reboot **and** is documented in [Known Issues](Known‐Issues), it's a known quirk; don't keep digging.
 
-**Related**: [Logs](Logs.md) · [Known Issues](Known-Issues.md) · [System Self Check](System-Self-Check.md) · [Launch Pipeline](Launch-Pipeline.md)
+**Related**: [Logs](Logs) · [Known Issues](Known‐Issues) · [System Self Check](System‐Self‐Check) · [Launch Pipeline](Launch‐Pipeline)
 
 ---
 
-◀ **Previous**: [Known Issues](Known-Issues.md) · **Up**: [Home](Home.md) · **Next**: [Quiz](Quiz.md) ▶
+◀ **Previous**: [Known Issues](Known‐Issues) · **Up**: [Home](Home) · **Next**: [Quiz](Quiz) ▶

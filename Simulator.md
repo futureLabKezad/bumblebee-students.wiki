@@ -22,7 +22,7 @@ Detailed setup, world files, and run instructions live in `bumblebee_sim/README.
 
 ## Targeting sim from your existing flight script
 
-The same [`drone.py`](Drone-Py-API.md) script that flies the real drone can fly a simulated one. What changes is **only**:
+The same [`drone.py`](Drone‐Py‐API) script that flies the real drone can fly a simulated one. What changes is **only**:
 
 | Setting | Real drone (`<drone-ip>`) | Simulator (localhost) |
 |---|---|---|
@@ -79,12 +79,12 @@ The sim folder's `README.md` covers Gazebo plugin paths, PX4 build issues, and t
 
 ## See also
 
-- [drone.py API](Drone-Py-API.md) — the same library targets sim and real
-- [MAVROS Integration](MAVROS-Integration.md) — UDP vs UART transport
-- [System Architecture](System-Architecture.md) — how MAVROS, simple_offboard and PX4 fit together (identical in sim)
+- [drone.py API](Drone‐Py‐API) — the same library targets sim and real
+- [MAVROS Integration](MAVROS‐Integration) — UDP vs UART transport
+- [System Architecture](System‐Architecture) — how MAVROS, simple_offboard and PX4 fit together (identical in sim)
 
-**Related**: [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [ROS 2 and Python](ROS-2-and-Python.md) · [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md)
+**Related**: [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples) · [ROS 2 and Python](ROS‐2‐and‐Python) · [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS))
 
 ---
 
-◀ **Previous**: [Visualization (rviz, rqt)](Visualization-rviz-rqt.md) · **Up**: [Home](Home.md) · **Next**: [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md) ▶
+◀ **Previous**: [Visualization (rviz, rqt)](Visualization‐rviz‐rqt) · **Up**: [Home](Home) · **Next**: [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS)) ▶

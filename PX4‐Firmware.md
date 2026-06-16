@@ -44,7 +44,7 @@ PX4-Autopilot/build/px4_fmu-v6c_default/px4_fmu-v6c_default.bin
 
 ## Flashing procedure
 
-> Always back up parameters first — see [PX4 Params Backup](PX4-Params-Backup.md).
+> Always back up parameters first — see [PX4 Params Backup](PX4‐Params‐Backup).
 
 1. **Power the FCU** over USB-C **or** through the normal battery + companion link.
 2. **Open QGroundControl.**
@@ -96,13 +96,13 @@ If QGC can no longer see the board at all:
 
 ## See also
 
-- [PX4 Params Backup](PX4-Params-Backup.md) — what `bumblebee.params` is and how to restore.
-- [PX4 Parameters](PX4-Parameters.md) — runtime overrides from `set_params.py`.
-- [MAVROS Integration](MAVROS-Integration.md) — the companion side of the MAVLink link.
-- [Hardware Overview](Hardware-Overview.md) — where the FCU sits in the stack.
+- [PX4 Params Backup](PX4‐Params‐Backup) — what `bumblebee.params` is and how to restore.
+- [PX4 Parameters](PX4‐Parameters) — runtime overrides from `set_params.py`.
+- [MAVROS Integration](MAVROS‐Integration) — the companion side of the MAVLink link.
+- [Hardware Overview](Hardware‐Overview) — where the FCU sits in the stack.
 
-**Related**: [PX4 Parameters](PX4-Parameters.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Operating Modes](Operating-Modes.md) · [Hardware Overview](Hardware-Overview.md)
+**Related**: [PX4 Parameters](PX4‐Parameters) · [PX4 Params Backup](PX4‐Params‐Backup) · [Operating Modes](Operating‐Modes) · [Hardware Overview](Hardware‐Overview)
 
 ---
 
-◀ **Previous**: [Sensor Calibration](Sensor-Calibration.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Parameters](PX4-Parameters.md) ▶
+◀ **Previous**: [Sensor Calibration](Sensor‐Calibration) · **Up**: [Home](Home) · **Next**: [PX4 Parameters](PX4‐Parameters) ▶

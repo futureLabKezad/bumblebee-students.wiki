@@ -9,10 +9,10 @@ This page walks through that launch file end to end: every argument, every node,
 **Length**: 346 lines.
 
 Related:
-- [System-Architecture](System-Architecture.md) — high-level picture
-- [ROS-2-Graph](ROS-2-Graph.md) — what the running graph looks like
-- [Simple-Offboard](Simple-Offboard.md) — the C++ node started below
-- [MAVROS-Integration](MAVROS-Integration.md) — the MAVROS YAML referenced below
+- [System-Architecture](System‐Architecture) — high-level picture
+- [ROS-2-Graph](ROS‐2‐Graph) — what the running graph looks like
+- [Simple-Offboard](Simple‐Offboard) — the C++ node started below
+- [MAVROS-Integration](MAVROS‐Integration) — the MAVROS YAML referenced below
 
 ## Launch arguments
 
@@ -32,7 +32,7 @@ The file declares 13 launch arguments with `DeclareLaunchArgument`. Most are lef
 | `rangefinder_vl53l1x` | `false` | no | Declared but unused. Hardware is not installed on drone .3. |
 | `led` | `false` | no | LED daemon runs out of systemd as a separate service. |
 | `blocks` | `false` | no | Reserved for the Blockly programming interface, not used at runtime. |
-| `rc` | `false` | **dead flag** | `servo_rc` and `wheel_rc` start unconditionally via `TimerAction` regardless of this flag. See [Known-Issues](Known-Issues.md). |
+| `rc` | `false` | **dead flag** | `servo_rc` and `wheel_rc` start unconditionally via `TimerAction` regardless of this flag. See [Known-Issues](Known‐Issues). |
 | `force_init` | `true` | yes | Forwarded to `aruco.launch.py`. |
 | `simulator` | `false` | no | Reserved for Gazebo SITL flow, kept in [bumblebee_sim/](https://github.com/) tree. |
 
@@ -67,7 +67,7 @@ mavros_node = Node(
 )
 ```
 
-`respawn=True` means if MAVROS dies (FCU went offline, USB-serial dropped) the systemd-launched process supervisor restarts it after 5 s. The configuration lives in the external YAML at `/home/lb/mavros_params.yaml` — see [MAVROS-Integration § configuration](MAVROS-Integration.md#configuration).
+`respawn=True` means if MAVROS dies (FCU went offline, USB-serial dropped) the systemd-launched process supervisor restarts it after 5 s. The configuration lives in the external YAML at `/home/lb/mavros_params.yaml` — see [MAVROS-Integration § configuration](MAVROS‐Integration#configuration).
 
 ## simple_offboard node
 
@@ -105,7 +105,7 @@ Rather than rewrite the C++ source, we remap the legacy names at launch:
 | `/mavros/setpoint_attitude/cmd_vel` | `/mavros/mavros/cmd_vel` |
 | `/mavros/setpoint_attitude/thrust` | `/mavros/mavros/thrust` |
 
-Drop *any* of these and `simple_offboard` reports zero subscribers / zero callbacks for the corresponding topic. Pose subscription drops are silent — the node thinks it has no telemetry and refuses to arm. See [MAVROS-Integration § The two-node split](MAVROS-Integration.md#the-two-node-split) for why MAVROS 2 uses these names.
+Drop *any* of these and `simple_offboard` reports zero subscribers / zero callbacks for the corresponding topic. Pose subscription drops are silent — the node thinks it has no telemetry and refuses to arm. See [MAVROS-Integration § The two-node split](MAVROS‐Integration#the-two-node-split) for why MAVROS 2 uses these names.
 
 ## libcamera shim
 
@@ -207,7 +207,7 @@ second_camera_frame = Node(
 
 Convention for `static_transform_publisher` arguments: `x y z roll pitch yaw parent child`.
 
-For full TF dynamics, see [TF-Frames](TF-Frames.md).
+For full TF dynamics, see [TF-Frames](TF‐Frames).
 
 ## ArUco pipeline (delayed include)
 
@@ -228,7 +228,7 @@ aruco_delayed = TimerAction(period=15.0,
                             actions=[aruco_launch, optical_flow])
 ```
 
-`aruco.launch.py` is included with a 15 s delay. It brings up `aruco_detect.py` (DICT_4X4_100, 7-marker map) and `vpe_fix.py` (vision-pose publisher). Full coverage in [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md).
+`aruco.launch.py` is included with a 15 s delay. It brings up `aruco_detect.py` (DICT_4X4_100, 7-marker map) and `vpe_fix.py` (vision-pose publisher). Full coverage in [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline).
 
 ## Web stack
 
@@ -277,7 +277,7 @@ set_params = Node(
 
 `set_params.py` waits ~25 s for an FCU connection, then writes a batch of PX4 parameters via `ParamSetV2` calls to `/mavros/mavros/set`, and asks PX4 to up-stream certain MAVLink message rates with `MAV_CMD_SET_MESSAGE_INTERVAL` (msgid 32 = LOCAL_POSITION_NED at 50 Hz). Then it exits.
 
-Importantly, `set_params.py` does **not** touch EKF2 vision parameters — those are gated by `vpe_fix.py` and switched in real time. See [Vision-Pose-Pipeline § gate logic](Vision-Pose-Pipeline.md#gate-logic).
+Importantly, `set_params.py` does **not** touch EKF2 vision parameters — those are gated by `vpe_fix.py` and switched in real time. See [Vision-Pose-Pipeline § gate logic](Vision‐Pose‐Pipeline#gate-logic).
 
 ## bumblebee_bridge
 
@@ -316,7 +316,7 @@ sys_metrics = ExecuteProcess(
 )
 ```
 
-This launches a CPU/temp metrics HTTP server on `:8888`. Note: **the same script is also enabled as `sys_metrics.service` in systemd**. The launch-spawned copy fails to bind the port and crash-loops. Considered a known cosmetic bug — see [Known-Issues](Known-Issues.md).
+This launches a CPU/temp metrics HTTP server on `:8888`. Note: **the same script is also enabled as `sys_metrics.service` in systemd**. The launch-spawned copy fails to bind the port and crash-loops. Considered a known cosmetic bug — see [Known-Issues](Known‐Issues).
 
 ## RC delay
 
@@ -328,7 +328,7 @@ rc_delayed = TimerAction(period=25.0, actions=[servo_rc, wheel_rc])
 
 Both nodes subscribe to MAVROS RC channels (`/mavros/mavros/in`, RC_CHANNELS MAVLink message). Starting them before MAVROS has its first `RC_CHANNELS` message wastes a respawn cycle. 25 s is the empirically-found minimum that gives MAVROS reliable RC publishing.
 
-Note the `rc` argument is declared and defaults to `false`, but the `TimerAction` does not wrap an `IfCondition`. So the RC nodes start regardless of the `rc` flag — the flag is dead. To actually disable them, you have to stop the launch file from declaring `rc_delayed`. See [Known-Issues](Known-Issues.md).
+Note the `rc` argument is declared and defaults to `false`, but the `TimerAction` does not wrap an `IfCondition`. So the RC nodes start regardless of the `rc` flag — the flag is dead. To actually disable them, you have to stop the launch file from declaring `rc_delayed`. See [Known-Issues](Known‐Issues).
 
 ## Final LaunchDescription
 
@@ -373,10 +373,10 @@ ssh lb@<drone-ip> 'tail -F /tmp/bumblebee.log'
 ssh lb@<drone-ip> 'echo lb | sudo -S systemctl restart bumblebee'
 ```
 
-For the topic and node tables that come out of the running system, jump to [ROS-2-Graph](ROS-2-Graph.md).
+For the topic and node tables that come out of the running system, jump to [ROS-2-Graph](ROS‐2‐Graph).
 
-**Related**: [System Architecture](System-Architecture.md) · [System Services](System-Services.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md)
+**Related**: [System Architecture](System‐Architecture) · [System Services](System‐Services) · [ROS 2 Graph](ROS‐2‐Graph) · [MAVROS Integration](MAVROS‐Integration)
 
 ---
 
-◀ **Previous**: [System Architecture](System-Architecture.md) · **Up**: [Home](Home.md) · **Next**: [ROS 2 Graph](ROS-2-Graph.md) ▶
+◀ **Previous**: [System Architecture](System‐Architecture) · **Up**: [Home](Home) · **Next**: [ROS 2 Graph](ROS‐2‐Graph) ▶

@@ -26,7 +26,7 @@ If the watchdog sees no gateway for more than 60 s, it activates the `bumblebee-
 ssh lb@192.168.11.1
 ```
 
-See [System-Services › wifi-watchdog.service](System-Services.md#wifi-watchdogservice) for the watchdog unit.
+See [System-Services › wifi-watchdog.service](System‐Services#wifi-watchdogservice) for the watchdog unit.
 
 ## NetworkManager Profiles
 
@@ -83,7 +83,7 @@ Quick check from your workstation:
 curl -s http://172.20.10.3:8000/api/wifi/status | jq .
 ```
 
-Unit file: [System-Services › wifi-manager.service](System-Services.md#wifi-managerservice).
+Unit file: [System-Services › wifi-manager.service](System‐Services#wifi-managerservice).
 
 ## Diagnostics
 
@@ -117,11 +117,11 @@ $ ip -4 a show wlan0
 
 | Port | Service | Notes |
 |---|---|---|
-| 22 | sshd | Login: `lb`/`lb`. See [SSH-Access](SSH-Access.md) |
+| 22 | sshd | Login: `lb`/`lb`. See [SSH-Access](SSH‐Access) |
 | 80 | nginx | Web UI and `wifi.html` |
 | 5760 | mavros (TCP) | MAVLink bridge for QGroundControl |
 | 8000 | wifi_manager.py | Wi-Fi REST API |
-| 8080 | ros_mjpeg_server.py | MJPEG camera streams, see [Video-Stream](Video-Stream.md) |
+| 8080 | ros_mjpeg_server.py | MJPEG camera streams, see [Video-Stream](Video‐Stream) |
 | 8888 | sys_metrics.py | CPU/RAM/temp JSON |
 | 9090 | rosbridge_websocket | WebSocket for browser-side ROS 2 |
 
@@ -143,10 +143,10 @@ If neither client nor AP mode brings the drone online, fall back to:
 2. **Serial console** — connect a USB-UART to the FCU debug header (advanced).
 3. **Re-flash SD** — last resort, see the install guide.
 
-Next: how to log in over SSH and deploy code → [SSH-Access](SSH-Access.md).
+Next: how to log in over SSH and deploy code → [SSH-Access](SSH‐Access).
 
-**Related**: [SSH Access](SSH-Access.md) · [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · [System Self Check](System-Self-Check.md) · [Troubleshooting](Troubleshooting.md)
+**Related**: [SSH Access](SSH‐Access) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [System Self Check](System‐Self‐Check) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [Raspberry Pi Overview](Raspberry-Pi-Overview.md) · **Up**: [Home](Home.md) · **Next**: [SSH Access](SSH-Access.md) ▶
+◀ **Previous**: [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · **Up**: [Home](Home) · **Next**: [SSH Access](SSH‐Access) ▶

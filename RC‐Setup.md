@@ -63,7 +63,7 @@ The Bumblebee package treats RC channels as follows:
 | **CH2** | Pitch | PX4 | Standard. |
 | **CH3** | Throttle | PX4 | Standard. |
 | **CH4** | Yaw | PX4 | Standard. |
-| **CH5** | Arm / disarm switch | PX4 | 2-position switch — `RC_MAP_ARM_SW = 5` in [PX4 Params Backup](PX4-Params-Backup.md). |
+| **CH5** | Arm / disarm switch | PX4 | 2-position switch — `RC_MAP_ARM_SW = 5` in [PX4 Params Backup](PX4‐Params‐Backup). |
 | **CH6** | **Flight-mode dial** | PX4 | `RC_MAP_FLTMODE = 6` — usually a 3-position switch selecting MANUAL / STABILIZED / OFFBOARD. |
 | **CH7** | **Wheel speed** | `wheel_rc.py` | 1000 µs = full reverse, 1500 µs = stop, 2000 µs = full forward. |
 | **CH8** | **Kill switch** | PX4 | `RC_MAP_KILL_SW = 8` — cuts motors instantly. Use ONLY if the drone is uncontrollable, since the drone will drop. |
@@ -87,9 +87,9 @@ Configured in QGroundControl → *Vehicle Setup → Radio*. Bumblebee uses:
 | `COM_RC_IN_MODE` | 0 | RC sticks active (override allowed). |
 | `COM_RCL_EXCEPT` | 4 | Allow RC loss while in OFFBOARD (bit 2 = offboard). |
 
-All four `RC_MAP_*` values above are confirmed against the flash snapshot in `bumblebee.params` — see [PX4 Params Backup](PX4-Params-Backup.md).
+All four `RC_MAP_*` values above are confirmed against the flash snapshot in `bumblebee.params` — see [PX4 Params Backup](PX4‐Params‐Backup).
 
-`COM_RC_IN_MODE` and `COM_RCL_EXCEPT` are pinned by `set_params.py` — see [PX4 Parameters](PX4-Parameters.md).
+`COM_RC_IN_MODE` and `COM_RCL_EXCEPT` are pinned by `set_params.py` — see [PX4 Parameters](PX4‐Parameters).
 
 ## RC override in OFFBOARD
 
@@ -130,7 +130,7 @@ Both nodes map the 1000–2000 µs PWM range to a 0–255 byte the ATtiny expect
 
 ## Known issue: rc=false doesn't disable RC nodes
 
-`bumblebee.launch.py` accepts an `rc:=false` launch argument but **the RC nodes are added unconditionally**: there is no `IfCondition(LaunchConfiguration('rc'))` wrapped around `rc_delayed`. To truly disable the RC nodes you must comment them out in the launch file and redeploy. Tracked in [Known Issues](Known-Issues.md).
+`bumblebee.launch.py` accepts an `rc:=false` launch argument but **the RC nodes are added unconditionally**: there is no `IfCondition(LaunchConfiguration('rc'))` wrapped around `rc_delayed`. To truly disable the RC nodes you must comment them out in the launch file and redeploy. Tracked in [Known Issues](Known‐Issues).
 
 ```python
 # Current (incorrect) — runs regardless of rc:=false
@@ -184,22 +184,22 @@ If channel values look reversed, frozen, or stuck at endpoints, run the RC calib
 | `/mavros/mavros/in` topic does not exist | MAVROS not connected, or `rc_io` plugin not loaded. | Check `~/mavros_params.yaml` lists `rc_io` in `plugin_allowlist`; restart `bumblebee.service`. |
 | Topic exists but `channels` array is all zeros | Receiver not paired or PPM/SBUS pin wrong on FCU. | Bind the receiver, verify wiring to the RC input pin on PX4. |
 | Servo or wheel jerks at boot | `servo_rc` / `wheel_rc` started before RC stream is stable. | The 25 s `TimerAction` is meant to prevent this — check it is still in place in the launch file. |
-| Servo doesn't follow CH9 | Node crashed or I2C bus stuck. | `ros2 node list \| grep servo_rc`; if missing, check logs. If the I2C bus is wedged, see [GPIO and I2C](GPIO-and-I2C.md) for `i2c-recover.service`. |
+| Servo doesn't follow CH9 | Node crashed or I2C bus stuck. | `ros2 node list \| grep servo_rc`; if missing, check logs. If the I2C bus is wedged, see [GPIO and I2C](GPIO‐and‐I2C) for `i2c-recover.service`. |
 | Wheel spins at boot before any stick movement | First CH7 reading is non-neutral. | The launch file fires a `wheel_init` `ExecuteProcess` that calls `set_servo_speed(128)` once at startup — make sure it ran. |
 | `rc:=false` does nothing | Known issue — flag not wired. | Comment out `rc_delayed` in `bumblebee.launch.py` and redeploy. |
 | Sticks don't override OFFBOARD | `COM_RC_IN_MODE` reverted to `1` (disabled). | Wait for `set_params` to run on boot or re-apply via QGC. |
 
 ## See also
 
-- [PX4 Parameters](PX4-Parameters.md) — `COM_RC_IN_MODE`, `COM_RCL_EXCEPT`, `NAV_RCL_ACT`.
-- [PX4 Params Backup](PX4-Params-Backup.md) — full `RC_MAP_*` values from `bumblebee.params`.
-- [Operating Modes](Operating-Modes.md) — RC override in OFFBOARD.
-- [GPIO and I2C](GPIO-and-I2C.md) — ATtiny `0x30` register map.
-- [MAVROS Integration](MAVROS-Integration.md) — `rc_io` plugin and topic namespace.
-- [Known Issues](Known-Issues.md) — `rc:=false` flag is not wired.
+- [PX4 Parameters](PX4‐Parameters) — `COM_RC_IN_MODE`, `COM_RCL_EXCEPT`, `NAV_RCL_ACT`.
+- [PX4 Params Backup](PX4‐Params‐Backup) — full `RC_MAP_*` values from `bumblebee.params`.
+- [Operating Modes](Operating‐Modes) — RC override in OFFBOARD.
+- [GPIO and I2C](GPIO‐and‐I2C) — ATtiny `0x30` register map.
+- [MAVROS Integration](MAVROS‐Integration) — `rc_io` plugin and topic namespace.
+- [Known Issues](Known‐Issues) — `rc:=false` flag is not wired.
 
-**Related**: [Operating Modes](Operating-Modes.md) · [GPIO and I2C](GPIO-and-I2C.md) · [PX4 Params Backup](PX4-Params-Backup.md) · [Safety](Safety.md)
+**Related**: [Operating Modes](Operating‐Modes) · [GPIO and I2C](GPIO‐and‐I2C) · [PX4 Params Backup](PX4‐Params‐Backup) · [Safety](Safety)
 
 ---
 
-◀ **Previous**: [Operating Modes](Operating-Modes.md) · **Up**: [Home](Home.md) · **Next**: [Raspberry Pi Overview](Raspberry-Pi-Overview.md) ▶
+◀ **Previous**: [Operating Modes](Operating‐Modes) · **Up**: [Home](Home) · **Next**: [Raspberry Pi Overview](Raspberry‐Pi‐Overview) ▶

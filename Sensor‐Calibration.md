@@ -205,12 +205,12 @@ If all three look healthy, you are ready to fly.
 
 ## See also
 
-- [Camera](Camera.md) — the camera pipeline software
-- [Hardware Overview](Hardware-Overview.md) — which physical sensor is which
-- [Quick Start](Quick-Start.md) — pre-flight checks
+- [Camera](Camera) — the camera pipeline software
+- [Hardware Overview](Hardware‐Overview) — which physical sensor is which
+- [Quick Start](Quick‐Start) — pre-flight checks
 
-**Related**: [Hardware Overview](Hardware-Overview.md) · [PX4 Parameters](PX4-Parameters.md) · [Optical Flow](Optical-Flow.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md)
+**Related**: [Hardware Overview](Hardware‐Overview) · [PX4 Parameters](PX4‐Parameters) · [Optical Flow](Optical‐Flow) · [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 ---
 
-◀ **Previous**: [Power Setup](Power-Setup.md) · **Up**: [Home](Home.md) · **Next**: [PX4 Firmware](PX4-Firmware.md) ▶
+◀ **Previous**: [Power Setup](Power‐Setup) · **Up**: [Home](Home) · **Next**: [PX4 Firmware](PX4‐Firmware) ▶

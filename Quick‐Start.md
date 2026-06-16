@@ -2,9 +2,9 @@
 
 This walkthrough takes you from a powered-off drone to a complete autonomous ArUco mission. You will not write any code in this chapter — the goal is to verify the drone is alive and to see it fly.
 
-> Before you start, read [Safety](Safety.md). Keep a clear 3-metre radius around the drone, and have your RC transmitter in hand with the kill switch ready.
+> Before you start, read [Safety](Safety). Keep a clear 3-metre radius around the drone, and have your RC transmitter in hand with the kill switch ready.
 
-> Every `<drone-ip>` in this wiki means "the IP address your drone has on your Wi-Fi network". The lab default is `172.20.10.3` on an iPhone hotspot. See [Wiki conventions](Home.md#wiki-conventions).
+> Every `<drone-ip>` in this wiki means "the IP address your drone has on your Wi-Fi network". The lab default is `172.20.10.3` on an iPhone hotspot. See [Wiki conventions](Home#wiki-conventions).
 
 ## What you need
 
@@ -25,7 +25,7 @@ This walkthrough takes you from a powered-off drone to a complete autonomous ArU
 
 ## Step 2 — Connect your workstation to the same Wi-Fi as the drone
 
-> The lab default is an iPhone hotspot. Whatever Wi-Fi the drone is configured to join, your workstation needs to be on the same network. See [Wi-Fi Connection](Wi-Fi-Connection.md) for client-mode and AP-fallback details.
+> The lab default is an iPhone hotspot. Whatever Wi-Fi the drone is configured to join, your workstation needs to be on the same network. See [Wi-Fi Connection](Wi‐Fi‐Connection) for client-mode and AP-fallback details.
 
 1. Turn on Personal Hotspot on your iPhone (same SSID as the drone is provisioned to).
 2. Join the same hotspot on your workstation.
@@ -35,7 +35,7 @@ This walkthrough takes you from a powered-off drone to a complete autonomous ArU
 ping -c 3 <drone-ip>
 ```
 
-If you get no replies, fall back to the AP mode at `192.168.11.1` — see [Wi-Fi Connection](Wi-Fi-Connection.md).
+If you get no replies, fall back to the AP mode at `192.168.11.1` — see [Wi-Fi Connection](Wi‐Fi‐Connection).
 
 ## Step 3 — SSH into the drone
 
@@ -44,7 +44,7 @@ ssh lb@<drone-ip>
 # password: lb
 ```
 
-You should land in `/home/lb`. See [SSH Access](SSH-Access.md) for SSH-key setup so you do not type the password every time.
+You should land in `/home/lb`. See [SSH Access](SSH‐Access) for SSH-key setup so you do not type the password every time.
 
 ## Step 4 — Check the stack is running
 
@@ -116,7 +116,7 @@ You can also confirm `vpe` is publishing into MAVROS:
 ros2 topic hz /mavros/mavros/vision_pose/pose_cov
 ```
 
-Expected: ~30 Hz. If it is silent, the gate in `vpe_fix.py` is not open — see [Vision Pose Pipeline](Vision-Pose-Pipeline.md).
+Expected: ~30 Hz. If it is silent, the gate in `vpe_fix.py` is not open — see [Vision Pose Pipeline](Vision‐Pose‐Pipeline).
 
 ## Step 6 — Run a sample mission
 
@@ -149,17 +149,17 @@ The drone should arm, climb to about 1.5 m, hover briefly over the map, then des
 | `ros2 node list` shows only `/mavros` (no `/mavros/mavros`) | MAVLink not connecting to FCU | Check the UART cable to PX4 TELEM2. Run `sudo dmesg \| grep ttyAMA0`. |
 | `ros2 topic echo /aruco_detect/markers` always empty | Camera not aimed at map, or wrong camera | The ArUco map must be under the **downward** camera (`/dev/main_camera`). |
 | `navigate` times out at 15 sec with `auto_arm=True` | Arming failed | Check battery voltage (`drone.get_telemetry().voltage`). Below 13.5 V PX4 refuses to arm. |
-| Drone climbs, drifts immediately, then lands | EKF not fused vision pose | `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` — must be ~30 Hz. If 0, see [Vision Pose Pipeline](Vision-Pose-Pipeline.md). |
+| Drone climbs, drifts immediately, then lands | EKF not fused vision pose | `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` — must be ~30 Hz. If 0, see [Vision Pose Pipeline](Vision‐Pose‐Pipeline). |
 | `flight_marker.py` errors `ModuleNotFoundError: drone` | `examples/` not on path | The script auto-inserts the path; if you copied the script elsewhere, add `sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')` at the top. |
 
 ## Next steps
 
-- [Drone Py API](Drone-Py-API.md) — write your own flight script
-- [Glossary](Glossary.md) — clear up the ROS 2 vocabulary
-- [Hardware Overview](Hardware-Overview.md) — what is physically on the airframe
+- [Drone Py API](Drone‐Py‐API) — write your own flight script
+- [Glossary](Glossary) — clear up the ROS 2 vocabulary
+- [Hardware Overview](Hardware‐Overview) — what is physically on the airframe
 
-**Related**: [Safety](Safety.md) · [Wi Fi Connection](Wi-Fi-Connection.md) · [SSH Access](SSH-Access.md) · [Drone Py API](Drone-Py-API.md) · [Troubleshooting](Troubleshooting.md)
+**Related**: [Safety](Safety) · [Wi Fi Connection](Wi‐Fi‐Connection) · [SSH Access](SSH‐Access) · [Drone Py API](Drone‐Py‐API) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [Introduction](Introduction.md) · **Up**: [Home](Home.md) · **Next**: [Glossary](Glossary.md) ▶
+◀ **Previous**: [Introduction](Introduction) · **Up**: [Home](Home) · **Next**: [Glossary](Glossary) ▶

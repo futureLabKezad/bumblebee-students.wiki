@@ -3,11 +3,11 @@
 This page describes every coordinate frame on the running drone, who publishes each edge, and the small set of rules you must follow to use them without surprises.
 
 Related:
-- [System-Architecture](System-Architecture.md)
-- [Launch-Pipeline § static TF](Launch-Pipeline.md#static-tf-cameras) — where the camera frames are declared
-- [Simple-Offboard](Simple-Offboard.md) — publishes `base_link → body` and `map → navigate_target`
-- [MAVROS-Integration § tf.send](MAVROS-Integration.md#tfsend-true-and-why-it-must-live-under-mavrosmavros) — the parameter that turns on `map → base_link`
-- [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md) — how `map → base_link` ends up reflecting ArUco
+- [System-Architecture](System‐Architecture)
+- [Launch-Pipeline § static TF](Launch‐Pipeline#static-tf-cameras) — where the camera frames are declared
+- [Simple-Offboard](Simple‐Offboard) — publishes `base_link → body` and `map → navigate_target`
+- [MAVROS-Integration § tf.send](MAVROS‐Integration#tfsend-true-and-why-it-must-live-under-mavrosmavros) — the parameter that turns on `map → base_link`
+- [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline) — how `map → base_link` ends up reflecting ArUco
 
 ## The trees
 
@@ -229,7 +229,7 @@ tf = tf_buffer.lookup_transform('aruco_map', 'base_link', Time())
 | `lookup would require extrapolation into the future` | Used `now()` for lookup | Use `Time(0, 0, RCL_ROS_TIME)` |
 | `lookup would require extrapolation into the past` | TF buffer too small or data flow stopped | Increase buffer (`Buffer(cache_time=Duration(seconds=5))`) or check publisher |
 | `frame X does not exist` | A static publisher is dead — `bumblebee.service` not started, or one of the two camera_frame nodes crashed | `ros2 node list \| grep frame` to check |
-| `map → base_link` not published | MAVROS `tf.send: true` not effective | See [MAVROS-Integration § tf.send](MAVROS-Integration.md#tfsend-true-and-why-it-must-live-under-mavrosmavros) |
+| `map → base_link` not published | MAVROS `tf.send: true` not effective | See [MAVROS-Integration § tf.send](MAVROS‐Integration#tfsend-true-and-why-it-must-live-under-mavrosmavros) |
 | `body` orientation looks wrong | Expected: `body` is yaw-only — pitch and roll are *only* in `base_link`. Use `base_link` if you need full attitude. |
 | ArUco TFs flicker | Marker is at the edge of detection; the publisher only emits when the marker is visible — flicker reflects detection, not a bug |
 | `/navigate_target` not published | `/navigate` is not currently active or has completed |
@@ -250,8 +250,8 @@ ros2 topic echo /tf
 ros2 topic echo /tf_static --qos-durability transient_local --once
 ```
 
-**Related**: [System Architecture](System-Architecture.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Simple Offboard](Simple-Offboard.md) · [MAVROS Integration](MAVROS-Integration.md)
+**Related**: [System Architecture](System‐Architecture) · [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · [Simple Offboard](Simple‐Offboard) · [MAVROS Integration](MAVROS‐Integration)
 
 ---
 
-◀ **Previous**: [MAVROS Integration](MAVROS-Integration.md) · **Up**: [Home](Home.md) · **Next**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) ▶
+◀ **Previous**: [MAVROS Integration](MAVROS‐Integration) · **Up**: [Home](Home) · **Next**: [Vision Pose Pipeline](Vision‐Pose‐Pipeline) ▶

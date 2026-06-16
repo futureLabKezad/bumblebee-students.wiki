@@ -38,7 +38,7 @@ This chapter is a **cable-by-cable reference** for how the Bumblebee airframe is
 5. At the camera end, the connector is the same orientation: blue tab faces the back of the sensor PCB.
 6. Strain-relief: tape the ribbon to the airframe so the camera does not dangle on the cable.
 
-After cabling: `/dev/main_camera` should exist on next boot. If not, see [Camera](Camera.md) → "udev rules".
+After cabling: `/dev/main_camera` should exist on next boot. If not, see [Camera](Camera) → "udev rules".
 
 ## C2 - Second camera ribbon (forward)
 
@@ -124,16 +124,16 @@ If a peripheral is dead, first check that the connector on the ATtiny board is f
 - [ ] `ls /dev/main_camera /dev/second_camera` both exist.
 - [ ] `ros2 topic echo /mavros/mavros/rc/in -n 1` reflects RC stick movement.
 
-If all eight pass, props can go on and the drone is ready for [Quick Start](Quick-Start.md).
+If all eight pass, props can go on and the drone is ready for [Quick Start](Quick‐Start).
 
 ## See also
 
-- [Hardware Overview](Hardware-Overview.md) — what each component does
-- [Power Setup](Power-Setup.md) — BEC sizing, brownouts
-- [Camera](Camera.md) — camera pipeline software
+- [Hardware Overview](Hardware‐Overview) — what each component does
+- [Power Setup](Power‐Setup) — BEC sizing, brownouts
+- [Camera](Camera) — camera pipeline software
 
-**Related**: [Hardware Overview](Hardware-Overview.md) · [Power Setup](Power-Setup.md) · [Sensor Calibration](Sensor-Calibration.md) · [Camera](Camera.md)
+**Related**: [Hardware Overview](Hardware‐Overview) · [Power Setup](Power‐Setup) · [Sensor Calibration](Sensor‐Calibration) · [Camera](Camera)
 
 ---
 
-◀ **Previous**: [Hardware Overview](Hardware-Overview.md) · **Up**: [Home](Home.md) · **Next**: [Power Setup](Power-Setup.md) ▶
+◀ **Previous**: [Hardware Overview](Hardware‐Overview) · **Up**: [Home](Home) · **Next**: [Power Setup](Power‐Setup) ▶

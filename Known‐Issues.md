@@ -4,7 +4,7 @@ Confirmed discrepancies between the live state of drone `172.20.10.3` (ROS 2 Jaz
 
 Items are ordered from most critical to cosmetic.
 
-For the day-to-day "this doesn't work, what do I do" flow, see [Troubleshooting](Troubleshooting.md).
+For the day-to-day "this doesn't work, what do I do" flow, see [Troubleshooting](Troubleshooting).
 
 ---
 
@@ -180,7 +180,7 @@ distortion_coefficients:
 
 **Workaround:** run the `camera_calibration` package on the drone with a real chessboard and replace `main_camera_640x480.yaml`. The user noted in `MEMORY/project_camera_calibration.md` that fisheye calibration is not finished.
 
-See [Sensor-Calibration.md](Sensor-Calibration.md) for the procedure.
+See [Sensor-Calibration.md](Sensor‐Calibration) for the procedure.
 
 ---
 
@@ -247,10 +247,10 @@ Not everything is misaligned. The following facts from CLAUDE.md were confirmed 
 
 ---
 
-See also: [Logs.md](Logs.md) · [Troubleshooting.md](Troubleshooting.md) · [System-Services.md](System-Services.md)
+See also: [Logs.md](Logs) · [Troubleshooting.md](Troubleshooting) · [System-Services.md](System‐Services)
 
-**Related**: [Troubleshooting](Troubleshooting.md) · [Logs](Logs.md) · [Safety](Safety.md) · [Hardware Overview](Hardware-Overview.md)
+**Related**: [Troubleshooting](Troubleshooting) · [Logs](Logs) · [Safety](Safety) · [Hardware Overview](Hardware‐Overview)
 
 ---
 
-◀ **Previous**: [Logs](Logs.md) · **Up**: [Home](Home.md) · **Next**: [Troubleshooting](Troubleshooting.md) ▶
+◀ **Previous**: [Logs](Logs) · **Up**: [Home](Home) · **Next**: [Troubleshooting](Troubleshooting) ▶

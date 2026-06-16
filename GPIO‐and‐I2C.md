@@ -59,7 +59,7 @@ def set_servo_angle(angle):
 
 The 20 ms sleep absorbs the ATtiny's PWM update latency.
 
-There is also a ROS 2 node `/servo_rc` that maps RC channel 9 (CH9, usually the left top-knob) to `set_servo_angle` so you can drive it from the transmitter. See [RC Setup](RC-Setup.md).
+There is also a ROS 2 node `/servo_rc` that maps RC channel 9 (CH9, usually the left top-knob) to `set_servo_angle` so you can drive it from the transmitter. See [RC Setup](RC‐Setup).
 
 ## Wheel motor
 
@@ -151,7 +151,7 @@ This is a coordination flag, not an I2C register, but it lives in this same subs
 | `drone.led_take_control()` | Creates the file. |
 | `drone.led_release_control()` | Removes the file. |
 
-This is the standard way to "borrow" the LED strip from the default rainbow pattern without stopping the service. See [LED Strip](LED-Strip.md#led_take_control--led_release_control).
+This is the standard way to "borrow" the LED strip from the default rainbow pattern without stopping the service. See [LED Strip](LED‐Strip#led_take_control--led_release_control).
 
 ## Safety rule — no I2C from hot ROS 2 callbacks
 
@@ -165,7 +165,7 @@ This rule comes from operational experience. The Pi 5 I2C driver blocks the call
 | ROS 2 service callback | Any (one-shot per request) |
 | ROS 2 topic callback | <= 20 Hz |
 | ROS 2 timer callback | <= 20 Hz, prefer one-shot timers |
-| Failsafe handler | **never** — see [Known Issues](Known-Issues.md) |
+| Failsafe handler | **never** — see [Known Issues](Known‐Issues) |
 
 Failsafes (e.g. "stop the wheel on RC loss") must be implemented as **event-driven one-shot writes**, never as periodic timers. A wedged I2C bus on a flying drone has no software workaround — it requires power-cycle.
 
@@ -236,13 +236,13 @@ Old code using `/sys/class/gpio` still works but is deprecated under Ubuntu 24.0
 
 ## See also
 
-- [LED Strip](LED-Strip.md) — addressable RGB strips on register `0x04`.
-- [RC Setup](RC-Setup.md) — how `/servo_rc` and `/wheel_rc` drive the servo and wheel from RC channels.
-- [Known Issues](Known-Issues.md) — the full list of I2C-related gotchas.
-- [Drone Py API](Drone-Py-API.md#i2c-peripherals) — the API-level reference.
+- [LED Strip](LED‐Strip) — addressable RGB strips on register `0x04`.
+- [RC Setup](RC‐Setup) — how `/servo_rc` and `/wheel_rc` drive the servo and wheel from RC channels.
+- [Known Issues](Known‐Issues) — the full list of I2C-related gotchas.
+- [Drone Py API](Drone‐Py‐API#i2c-peripherals) — the API-level reference.
 
-**Related**: [LED Strip](LED-Strip.md) · [RC Setup](RC-Setup.md) · [Drone Py API](Drone-Py-API.md) · [Hardware Overview](Hardware-Overview.md)
+**Related**: [LED Strip](LED‐Strip) · [RC Setup](RC‐Setup) · [Drone Py API](Drone‐Py‐API) · [Hardware Overview](Hardware‐Overview)
 
 ---
 
-◀ **Previous**: [LED Strip](LED-Strip.md) · **Up**: [Home](Home.md) · **Next**: [Camera](Camera.md) ▶
+◀ **Previous**: [LED Strip](LED‐Strip) · **Up**: [Home](Home) · **Next**: [Camera](Camera) ▶

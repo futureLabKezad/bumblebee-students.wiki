@@ -23,7 +23,7 @@ systemctl is-active bumblebee led-default wifi-manager wifi-watchdog sys_metrics
 systemctl status bumblebee --no-pager -l
 ```
 
-For drilling into a single unit see the per-unit sections below or [System-Self-Check](System-Self-Check.md).
+For drilling into a single unit see the per-unit sections below or [System-Self-Check](System‐Self‐Check).
 
 ---
 
@@ -94,7 +94,7 @@ sudo systemctl restart bumblebee
 ExecStartPre=/bin/sleep 15
 ```
 
-Adds a 15-second pause before the launch. The delay gives MAVROS, NetworkManager, and udev time to settle — in particular, the camera `/dev/main_camera` and `/dev/second_camera` symlinks (see [Raspberry-Pi-Overview](Raspberry-Pi-Overview.md#video-devices)) sometimes appear a few seconds after `multi-user.target`.
+Adds a 15-second pause before the launch. The delay gives MAVROS, NetworkManager, and udev time to settle — in particular, the camera `/dev/main_camera` and `/dev/second_camera` symlinks (see [Raspberry-Pi-Overview](Raspberry‐Pi‐Overview#video-devices)) sometimes appear a few seconds after `multi-user.target`.
 
 To inspect the merged unit (base + drop-in):
 
@@ -173,7 +173,7 @@ If the LEDs go dark mid-flight, the script noticed a flight node grabbed the bus
 
 ## wifi-manager.service
 
-REST API for the Wi-Fi web UI (`wifi.html`). Listens on TCP `8000` as user `lb`. Backs the `/api/wifi/*` endpoints described in [Wi-Fi-Connection](Wi-Fi-Connection.md#wifi_managerpy-rest-api).
+REST API for the Wi-Fi web UI (`wifi.html`). Listens on TCP `8000` as user `lb`. Backs the `/api/wifi/*` endpoints described in [Wi-Fi-Connection](Wi‐Fi‐Connection#wifi_managerpy-rest-api).
 
 ```ini
 [Unit]
@@ -235,7 +235,7 @@ systemctl status wifi-watchdog
 journalctl -u wifi-watchdog -n 100 --no-pager
 ```
 
-See the AP fallback flow in [Wi-Fi-Connection](Wi-Fi-Connection.md#ap-fallback-bumblebee-hotspot).
+See the AP fallback flow in [Wi-Fi-Connection](Wi‐Fi‐Connection#ap-fallback-bumblebee-hotspot).
 
 ---
 
@@ -288,12 +288,12 @@ systemctl status <unit>
 
 ## See Also
 
-- [System-Self-Check](System-Self-Check.md) — pre-flight checklist that uses each of these units
-- [SSH-Access](SSH-Access.md) — how to reach the drone in the first place
-- [Raspberry-Pi-Overview](Raspberry-Pi-Overview.md) — host platform context
+- [System-Self-Check](System‐Self‐Check) — pre-flight checklist that uses each of these units
+- [SSH-Access](SSH‐Access) — how to reach the drone in the first place
+- [Raspberry-Pi-Overview](Raspberry‐Pi‐Overview) — host platform context
 
-**Related**: [Launch Pipeline](Launch-Pipeline.md) · [Logs](Logs.md) · [SSH Access](SSH-Access.md) · [Troubleshooting](Troubleshooting.md)
+**Related**: [Launch Pipeline](Launch‐Pipeline) · [Logs](Logs) · [SSH Access](SSH‐Access) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [Video Stream](Video-Stream.md) · **Up**: [Home](Home.md) · **Next**: [Programming Introduction](Programming-Introduction.md) ▶
+◀ **Previous**: [Video Stream](Video‐Stream) · **Up**: [Home](Home) · **Next**: [Programming Introduction](Programming‐Introduction) ▶

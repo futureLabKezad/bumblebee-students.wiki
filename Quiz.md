@@ -14,7 +14,7 @@ Pair this with the rest of the wiki — every question references a page you can
 - C) NVIDIA Jetson Nano
 - D) PX4 flight controller directly
 
-*(See [Hardware-Overview.md](Hardware-Overview.md), [Raspberry-Pi-Overview.md](Raspberry-Pi-Overview.md).)*
+*(See [Hardware-Overview.md](Hardware‐Overview), [Raspberry-Pi-Overview.md](Raspberry‐Pi‐Overview).)*
 
 **Q2.** Which serial device on the RPi 5 is wired to the PX4 flight controller?
 - A) `/dev/ttyUSB0`
@@ -22,7 +22,7 @@ Pair this with the rest of the wiki — every question references a page you can
 - C) `/dev/ttyAMA0`
 - D) `/dev/ttyS0`
 
-*(See [Known-Issues.md](Known-Issues.md) #2.)*
+*(See [Known-Issues.md](Known‐Issues) #2.)*
 
 **Q3.** At what baud rate does MAVROS talk to PX4 on this drone?
 - A) 57600
@@ -30,7 +30,7 @@ Pair this with the rest of the wiki — every question references a page you can
 - C) 460800
 - D) 921600
 
-*(See [Known-Issues.md](Known-Issues.md) #2.)*
+*(See [Known-Issues.md](Known‐Issues) #2.)*
 
 **Q4.** Which video device is the **downward-facing** main camera?
 - A) `/dev/video0`
@@ -38,7 +38,7 @@ Pair this with the rest of the wiki — every question references a page you can
 - C) `/dev/video1`
 - D) `/dev/video10`
 
-Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to one of these. *(See [Camera.md](Camera.md).)*
+Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to one of these. *(See [Camera.md](Camera).)*
 
 ---
 
@@ -50,7 +50,7 @@ Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to o
 - C) `ros2 nodes`
 - D) `ros2 ps`
 
-*(See [ROS-2-and-Python.md](ROS-2-and-Python.md).)*
+*(See [ROS-2-and-Python.md](ROS‐2‐and‐Python).)*
 
 **Q6.** Which ROS 2 distribution does the drone run?
 - A) Foxy
@@ -64,7 +64,7 @@ Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to o
 - C) `journalctl` only
 - D) `~/bumblebee.log`
 
-*(See [Logs.md](Logs.md).)*
+*(See [Logs.md](Logs).)*
 
 **Q8.** What QoS does `/mavros/state` require?
 - A) RELIABLE only
@@ -72,7 +72,7 @@ Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to o
 - C) RELIABLE + TRANSIENT_LOCAL
 - D) Default (RELIABLE + VOLATILE)
 
-*(See `CLAUDE.md` "MAVROS 2.x Quirks" and [Known-Issues.md](Known-Issues.md) "What CLAUDE.md gets right".)*
+*(See `CLAUDE.md` "MAVROS 2.x Quirks" and [Known-Issues.md](Known‐Issues) "What CLAUDE.md gets right".)*
 
 ---
 
@@ -84,7 +84,7 @@ Note: the udev symlinks `/dev/main_camera` and `/dev/second_camera` resolve to o
 - C) `ros2 service call /position`
 - D) `drone.position()`
 
-*(See [Drone-Py-API.md](Drone-Py-API.md).)*
+*(See [Drone-Py-API.md](Drone‐Py‐API).)*
 
 **Q10.** Which `drone.py` helper **blocks** until the drone is within tolerance of its target?
 - A) `drone.navigate(...)`
@@ -116,7 +116,7 @@ The service client timeout is 15 s because arming itself takes ~9 s.
 - C) The side of the black square (inner square)
 - D) The marker ID encoded as a length
 
-*(See [Sensor-Calibration.md](Sensor-Calibration.md) and `MEMORY/project_aruco_map_default.md`.)*
+*(See [Sensor-Calibration.md](Sensor‐Calibration) and `MEMORY/project_aruco_map_default.md`.)*
 
 **Q14.** The default ArUco map on drone `<drone-ip>` contains which markers?
 - A) `[0]` only
@@ -130,7 +130,7 @@ The service client timeout is 15 s because arming itself takes ~9 s.
 - C) `/aruco_detect/markers`
 - D) `/mavros/local_position/pose`
 
-The first is the MAVROS 1 name and doesn't exist on this drone. *(See [Known-Issues.md](Known-Issues.md) #3.)*
+The first is the MAVROS 1 name and doesn't exist on this drone. *(See [Known-Issues.md](Known‐Issues) #3.)*
 
 ---
 
@@ -174,7 +174,7 @@ PX4 in OFFBOARD requires a setpoint at least every 0.5 s, so 50 Hz gives margin.
 - C) Harmless — at baud 115200 PX4 can't reply inside the MAVROS window
 - D) MAVROS is misconfigured
 
-*(See [Known-Issues.md](Known-Issues.md) #8.)*
+*(See [Known-Issues.md](Known‐Issues) #8.)*
 
 ---
 
@@ -211,15 +211,15 @@ PX4 in OFFBOARD requires a setpoint at least every 0.5 s, so 50 Hz gives margin.
 |---|---|
 | **18–20 / 20** | Solid. You know the drone well enough to debug it. |
 | **14–17 / 20** | Good base. Re-read the sections you missed — pay attention to MAVROS 2.x quirks. |
-| **9–13 / 20** | You can fly scripts but you don't yet have a mental model of the system. Walk through [ROS-2-and-Python.md](ROS-2-and-Python.md) and the [Drone-Py-API](Drone-Py-API.md) page. |
-| **0–8 / 20** | Start with [Quick-Start.md](Quick-Start.md), then [Hardware-Overview.md](Hardware-Overview.md). Don't skip the [Safety](Safety.md) page. |
+| **9–13 / 20** | You can fly scripts but you don't yet have a mental model of the system. Walk through [ROS-2-and-Python.md](ROS‐2‐and‐Python) and the [Drone-Py-API](Drone‐Py‐API) page. |
+| **0–8 / 20** | Start with [Quick-Start.md](Quick‐Start), then [Hardware-Overview.md](Hardware‐Overview). Don't skip the [Safety](Safety) page. |
 
 ---
 
-See also: [Quick-Start.md](Quick-Start.md) · [Drone-Py-API.md](Drone-Py-API.md) · [Known-Issues.md](Known-Issues.md) · [Safety.md](Safety.md)
+See also: [Quick-Start.md](Quick‐Start) · [Drone-Py-API.md](Drone‐Py‐API) · [Known-Issues.md](Known‐Issues) · [Safety.md](Safety)
 
-**Related**: [Quick Start](Quick-Start.md) · [Drone Py API](Drone-Py-API.md) · [Hardware Overview](Hardware-Overview.md) · [Known Issues](Known-Issues.md) · [Safety](Safety.md)
+**Related**: [Quick Start](Quick‐Start) · [Drone Py API](Drone‐Py‐API) · [Hardware Overview](Hardware‐Overview) · [Known Issues](Known‐Issues) · [Safety](Safety)
 
 ---
 
-◀ **Previous**: [Troubleshooting](Troubleshooting.md) · **Up**: [Home](Home.md)
+◀ **Previous**: [Troubleshooting](Troubleshooting) · **Up**: [Home](Home)

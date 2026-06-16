@@ -6,7 +6,7 @@ This page walks through the example flight scripts that ship with the drone, wha
 ~/ros2_ws/src/bumblebee/examples/
 ```
 
-They share one Python library — [`drone.py`](Drone-Py-API.md) — which wraps the underlying ROS 2 services so a 6-line script can take off, fly, and land.
+They share one Python library — [`drone.py`](Drone‐Py‐API) — which wraps the underlying ROS 2 services so a 6-line script can take off, fly, and land.
 
 ## What ships in `examples/`
 
@@ -203,7 +203,7 @@ Notable details:
 
 | Line | Detail |
 |---|---|
-| `drone.set_aruco_map([...])` | Sends an inline marker list to `aruco_detect.py` via the `/aruco_detect/set_map` service. Replaces whatever was in `map.txt` until the node restarts. See [ArUco Markers](ArUco-Markers.md). |
+| `drone.set_aruco_map([...])` | Sends an inline marker list to `aruco_detect.py` via the `/aruco_detect/set_map` service. Replaces whatever was in `map.txt` until the node restarts. See [ArUco Markers](ArUco‐Markers). |
 | `drone.fly_to(x=0, y=1.88, z=1, speed=0.3)` | Slow flight — 0.3 m/s. Useful when waypoints are close (sub-2 m) so the controller has time to settle. |
 | `drone.safe_land(x=0, y=0)` | **Precision land**: first flies to `(0, 0)` at low speed, **then** lands. Without `(x, y)` it lands wherever it is. |
 
@@ -282,12 +282,12 @@ Following these 7 steps in order is the safest pattern for educational use. Skip
 | `takeoff` decides when to arm | `drone.py` — `takeoff()` calls `navigate_wait(auto_arm=True)`, which calls `/navigate` with `auto_arm=true`, handled in `src/simple_offboard.cpp` |
 | `check_aruco` checks for markers | `drone.py` — `check_aruco()` subscribes to `/aruco_detect/markers` and waits for a non-empty `MarkerArray` |
 | `safe_land` does precision land | `drone.py` — `safe_land()` first does `navigate_wait(x, y, z=current)` at low speed, then sets `MPC_LAND_SPEED = 0.4` via `set_param`, then calls `/land` |
-| `set_aruco_map` updates the map at runtime | `drone.py` — calls `aruco_detect.py`'s map service. See [ArUco Markers](ArUco-Markers.md). |
+| `set_aruco_map` updates the map at runtime | `drone.py` — calls `aruco_detect.py`'s map service. See [ArUco Markers](ArUco‐Markers). |
 
-See the [drone.py API](Drone-Py-API.md) for the full function reference.
+See the [drone.py API](Drone‐Py‐API) for the full function reference.
 
-**Related**: [Drone Py API](Drone-Py-API.md) · [Motion Control](Motion-Control.md) · [ArUco Markers](ArUco-Markers.md) · [LED Strip](LED-Strip.md) · [Programming Introduction](Programming-Introduction.md)
+**Related**: [Drone Py API](Drone‐Py‐API) · [Motion Control](Motion‐Control) · [ArUco Markers](ArUco‐Markers) · [LED Strip](LED‐Strip) · [Programming Introduction](Programming‐Introduction)
 
 ---
 
-◀ **Previous**: [Optical Flow](Optical-Flow.md) · **Up**: [Home](Home.md) · **Next**: [Visualization (rviz, rqt)](Visualization-rviz-rqt.md) ▶
+◀ **Previous**: [Optical Flow](Optical‐Flow) · **Up**: [Home](Home) · **Next**: [Visualization (rviz, rqt)](Visualization‐rviz‐rqt) ▶

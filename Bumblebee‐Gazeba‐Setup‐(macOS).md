@@ -363,8 +363,8 @@ Canonical launch scripts live in:
 └── load_real_params.sh
 ```
 
-**Related**: [Simulator](Simulator.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md)
+**Related**: [Simulator](Simulator) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples)
 
 ---
 
-◀ **Previous**: [Simulator](Simulator.md) · **Up**: [Home](Home.md) · **Next**: [System Architecture](System-Architecture.md) ▶
+◀ **Previous**: [Simulator](Simulator) · **Up**: [Home](Home) · **Next**: [System Architecture](System‐Architecture) ▶

@@ -2,7 +2,7 @@
 
 Bumblebee carries **two CSI cameras** on the Raspberry Pi 5: a downward-facing camera used by the ArUco positioning pipeline, and a forward-facing camera used for monitoring and student experiments. Both feeds are exposed as standard ROS 2 image topics and as MJPEG streams in the browser.
 
-See also: [ArUco Markers](ArUco-Markers.md), [Video Stream](Video-Stream.md), [Sensor Calibration](Sensor-Calibration.md), [Known Issues](Known-Issues.md).
+See also: [ArUco Markers](ArUco‐Markers), [Video Stream](Video‐Stream), [Sensor Calibration](Sensor‐Calibration), [Known Issues](Known‐Issues).
 
 ## Hardware
 
@@ -132,7 +132,7 @@ distortion_coefficients:
   data: [0.0, 0.0, 0.0, 0.0, 0.0]
 ```
 
-`fx = fy = 560`, `cx = 320, cy = 240`, distortion = 0 — this is a **default pinhole** placeholder, **not** a real calibration. The physical lens on the drone is an OV5647 fisheye whose true focal lengths are closer to `fx ≈ 509`, `fy ≈ 631` with non-zero distortion. The current values produce a ~5–10 % range error when ArUco runs `solvePnP`. See [Sensor Calibration](Sensor-Calibration.md) and [Known Issues](Known-Issues.md) for the calibration roadmap.
+`fx = fy = 560`, `cx = 320, cy = 240`, distortion = 0 — this is a **default pinhole** placeholder, **not** a real calibration. The physical lens on the drone is an OV5647 fisheye whose true focal lengths are closer to `fx ≈ 509`, `fy ≈ 631` with non-zero distortion. The current values produce a ~5–10 % range error when ArUco runs `solvePnP`. See [Sensor Calibration](Sensor‐Calibration) and [Known Issues](Known‐Issues) for the calibration roadmap.
 
 `second_camera_320x240.yaml` is similarly a default `fx=280` pinhole — it is even less critical because the second camera is not used for positioning.
 
@@ -151,7 +151,7 @@ distortion_coefficients:
 1. Capture a new calibration YAML for the target resolution.
 2. Place it on the drone at `/home/lb/.ros/camera_info/main_camera_<W>x<H>.yaml`.
 3. Edit `bumblebee.launch.py` for the v4l2 node — set `image_size: [W, H]` and `camera_info_url`.
-4. Re-deploy the launch file to both locations (see [System Services](System-Services.md)).
+4. Re-deploy the launch file to both locations (see [System Services](System‐Services)).
 5. `sudo systemctl restart bumblebee`.
 
 `camera_fix` itself adapts to the `(H, W)` it reads from the message header — no change needed.
@@ -179,8 +179,8 @@ distortion_coefficients:
 /etc/udev/rules.d/99-bumblebee-cameras.rules
 ```
 
-**Related**: [Video Stream](Video-Stream.md) · [ArUco Markers](ArUco-Markers.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Sensor Calibration](Sensor-Calibration.md) · [Hardware Overview](Hardware-Overview.md)
+**Related**: [Video Stream](Video‐Stream) · [ArUco Markers](ArUco‐Markers) · [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · [Sensor Calibration](Sensor‐Calibration) · [Hardware Overview](Hardware‐Overview)
 
 ---
 
-◀ **Previous**: [GPIO and I2C](GPIO-and-I2C.md) · **Up**: [Home](Home.md) · **Next**: [ArUco Markers](ArUco-Markers.md) ▶
+◀ **Previous**: [GPIO and I2C](GPIO‐and‐I2C) · **Up**: [Home](Home) · **Next**: [ArUco Markers](ArUco‐Markers) ▶

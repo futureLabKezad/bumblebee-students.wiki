@@ -36,7 +36,7 @@ This wiki uses placeholders for values that vary between lab setups:
 |---|---|
 | `<drone-ip>` | The IP your drone has on your Wi-Fi network. Lab default on the iPhone hotspot is `172.20.10.3`. AP fallback (`bumblebee-hotspot`) is always `192.168.11.1`. |
 | `<your-mac>` | The workstation you SSH from. Only mentioned when a workstation-side path matters; usually `~/` is enough. |
-| `bumblebee.params` | The exported PX4 parameter snapshot — see [PX4 Params Backup](PX4-Params-Backup.md). Keep it under `~/Documents/` or wherever you like. If you have the original lab copy named `имб.params`, just `cp имб.params bumblebee.params` once. |
+| `bumblebee.params` | The exported PX4 parameter snapshot — see [PX4 Params Backup](PX4‐Params‐Backup). Keep it under `~/Documents/` or wherever you like. If you have the original lab copy named `имб.params`, just `cp имб.params bumblebee.params` once. |
 
 **Optional but recommended** — add an SSH alias on your workstation so every `lb@<drone-ip>` command becomes `lb@bumblebee`:
 
@@ -61,65 +61,65 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 
 ## How to use this wiki
 
-- **Brand new?** Start with [Introduction](Introduction.md) → [Quick Start](Quick-Start.md) → [Wi-Fi Connection](Wi-Fi-Connection.md) → [SSH Access](SSH-Access.md).
-- **Writing a flight script?** Read [Drone Py API](Drone-Py-API.md) and [Code Examples](Code-Examples.md).
-- **Something is broken?** Jump to [Troubleshooting](Troubleshooting.md) and [Logs](Logs.md).
-- **Curious how it works inside?** The **Internals** group ([System Architecture](System-Architecture.md), [Simple Offboard](Simple-Offboard.md), [MAVROS Integration](MAVROS-Integration.md)) explains the C++ flight core and the MAVROS/PX4 plumbing.
+- **Brand new?** Start with [Introduction](Introduction) → [Quick Start](Quick‐Start) → [Wi-Fi Connection](Wi‐Fi‐Connection) → [SSH Access](SSH‐Access).
+- **Writing a flight script?** Read [Drone Py API](Drone‐Py‐API) and [Code Examples](Code‐Examples).
+- **Something is broken?** Jump to [Troubleshooting](Troubleshooting) and [Logs](Logs).
+- **Curious how it works inside?** The **Internals** group ([System Architecture](System‐Architecture), [Simple Offboard](Simple‐Offboard), [MAVROS Integration](MAVROS‐Integration)) explains the C++ flight core and the MAVROS/PX4 plumbing.
 
 ## Sections
 
 ### Getting Started
-- [Introduction](Introduction.md)
-- [Quick Start](Quick-Start.md)
-- [Glossary](Glossary.md)
-- [Safety](Safety.md)
+- [Introduction](Introduction)
+- [Quick Start](Quick‐Start)
+- [Glossary](Glossary)
+- [Safety](Safety)
 
 ### Hardware
-- [Hardware Overview](Hardware-Overview.md)
-- [Assembly](Assembly.md)
-- [Power Setup](Power-Setup.md)
-- [Sensor Calibration](Sensor-Calibration.md)
+- [Hardware Overview](Hardware‐Overview)
+- [Assembly](Assembly)
+- [Power Setup](Power‐Setup)
+- [Sensor Calibration](Sensor‐Calibration)
 
 ### Configuration
-- [PX4 Firmware](PX4-Firmware.md)
-- [PX4 Parameters](PX4-Parameters.md)
-- [PX4 Params Backup](PX4-Params-Backup.md)
-- [Operating Modes](Operating-Modes.md)
-- [RC Setup](RC-Setup.md)
+- [PX4 Firmware](PX4‐Firmware)
+- [PX4 Parameters](PX4‐Parameters)
+- [PX4 Params Backup](PX4‐Params‐Backup)
+- [Operating Modes](Operating‐Modes)
+- [RC Setup](RC‐Setup)
 
 ### Raspberry Pi
-- [Raspberry Pi Overview](Raspberry-Pi-Overview.md)
-- [Wi-Fi Connection](Wi-Fi-Connection.md)
-- [SSH Access](SSH-Access.md)
-- [System Self-Check](System-Self-Check.md)
-- [Video Stream](Video-Stream.md)
-- [System Services](System-Services.md)
+- [Raspberry Pi Overview](Raspberry‐Pi‐Overview)
+- [Wi-Fi Connection](Wi‐Fi‐Connection)
+- [SSH Access](SSH‐Access)
+- [System Self-Check](System‐Self‐Check)
+- [Video Stream](Video‐Stream)
+- [System Services](System‐Services)
 
 ### Programming
-- [Programming Introduction](Programming-Introduction.md)
-- [ROS 2 and Python](ROS-2-and-Python.md)
-- [Drone Py API](Drone-Py-API.md)
-- [Motion Control](Motion-Control.md)
-- [LED Strip](LED-Strip.md)
-- [GPIO and I2C](GPIO-and-I2C.md)
-- [Camera](Camera.md)
-- [ArUco Markers](ArUco-Markers.md)
-- [Optical Flow](Optical-Flow.md)
-- [Code Examples](Code-Examples.md)
-- [Visualization (rviz, rqt)](Visualization-rviz-rqt.md)
-- [Simulator](Simulator.md)
+- [Programming Introduction](Programming‐Introduction)
+- [ROS 2 and Python](ROS‐2‐and‐Python)
+- [Drone Py API](Drone‐Py‐API)
+- [Motion Control](Motion‐Control)
+- [LED Strip](LED‐Strip)
+- [GPIO and I2C](GPIO‐and‐I2C)
+- [Camera](Camera)
+- [ArUco Markers](ArUco‐Markers)
+- [Optical Flow](Optical‐Flow)
+- [Code Examples](Code‐Examples)
+- [Visualization (rviz, rqt)](Visualization‐rviz‐rqt)
+- [Simulator](Simulator)
 
 ### Internals
-- [System Architecture](System-Architecture.md)
-- [Launch Pipeline](Launch-Pipeline.md)
-- [ROS 2 Graph](ROS-2-Graph.md)
-- [Simple Offboard](Simple-Offboard.md)
-- [MAVROS Integration](MAVROS-Integration.md)
-- [TF Frames](TF-Frames.md)
-- [Vision Pose Pipeline](Vision-Pose-Pipeline.md)
+- [System Architecture](System‐Architecture)
+- [Launch Pipeline](Launch‐Pipeline)
+- [ROS 2 Graph](ROS‐2‐Graph)
+- [Simple Offboard](Simple‐Offboard)
+- [MAVROS Integration](MAVROS‐Integration)
+- [TF Frames](TF‐Frames)
+- [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 ### Additional
-- [Logs](Logs.md)
-- [Known Issues](Known-Issues.md)
-- [Troubleshooting](Troubleshooting.md)
-- [Quiz](Quiz.md)
+- [Logs](Logs)
+- [Known Issues](Known‐Issues)
+- [Troubleshooting](Troubleshooting)
+- [Quiz](Quiz)

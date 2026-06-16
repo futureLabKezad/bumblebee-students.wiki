@@ -113,12 +113,12 @@ If you forget to enable safe interrupt, **do not press Ctrl+C while the drone is
 
 ## Related reading
 
-- [Quick Start](Quick-Start.md) — first flight walkthrough
-- [Power Setup](Power-Setup.md) — battery chemistry and BEC sizing
-- [Drone Py API](Drone-Py-API.md) — `safe_land`, `enable_safe_interrupt`, `arming`
+- [Quick Start](Quick‐Start) — first flight walkthrough
+- [Power Setup](Power‐Setup) — battery chemistry and BEC sizing
+- [Drone Py API](Drone‐Py‐API) — `safe_land`, `enable_safe_interrupt`, `arming`
 
-**Related**: [Power Setup](Power-Setup.md) · [Operating Modes](Operating-Modes.md) · [RC Setup](RC-Setup.md) · [Known Issues](Known-Issues.md)
+**Related**: [Power Setup](Power‐Setup) · [Operating Modes](Operating‐Modes) · [RC Setup](RC‐Setup) · [Known Issues](Known‐Issues)
 
 ---
 
-◀ **Previous**: [Glossary](Glossary.md) · **Up**: [Home](Home.md) · **Next**: [Hardware Overview](Hardware-Overview.md) ▶
+◀ **Previous**: [Glossary](Glossary) · **Up**: [Home](Home) · **Next**: [Hardware Overview](Hardware‐Overview) ▶

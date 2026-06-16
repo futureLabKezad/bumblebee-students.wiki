@@ -1,6 +1,6 @@
 # Motion Control
 
-Practical movement recipes using `drone.py`. Read [Drone Py API](Drone-Py-API.md) first for the function reference — this chapter focuses on **how to combine them** to fly real missions.
+Practical movement recipes using `drone.py`. Read [Drone Py API](Drone‐Py‐API) first for the function reference — this chapter focuses on **how to combine them** to fly real missions.
 
 ## Coordinate frames you will use
 
@@ -15,7 +15,7 @@ Every `navigate*` call takes a `frame_id`. Pick the right one for the job.
 | `aruco_map` | Origin of the configured ArUco map (usually marker 0). | Same coords as the printed map layout. |
 | `navigate_target` | The current target — written by `simple_offboard`. | Read with `get_telemetry(frame_id='navigate_target')` to find your distance to target. |
 
-See [TF Frames](TF-Frames.md) for the full TF tree.
+See [TF Frames](TF‐Frames) for the full TF tree.
 
 ## `navigate` vs `navigate_wait`
 
@@ -221,7 +221,7 @@ if __name__ == '__main__':
 | Drone drifts during hover | EKF2 lost the marker. | Confirm with `ros2 topic echo /aruco_detect/markers`. Improve lighting or get more markers in view. |
 | `Service /navigate timed out` after a takeoff command | `takeoff` uses a 30 s arm timeout; `navigate(auto_arm=False)` uses 5 s. | Use `takeoff()` first, then plain `navigate_wait`. |
 | `Navigate failed: No local position` | `simple_offboard` does not yet see a valid `/mavros/mavros/pose`. | Wait for EKF2 with `wait_position_stable`. |
-| Disarms in the middle of flight | RC kill switch toggled, or PX4 failsafe (battery, RC-loss). | Check `/mavros/state` and PX4 log. See [PX4 Parameters](PX4-Parameters.md) for `COM_*` failsafes. |
+| Disarms in the middle of flight | RC kill switch toggled, or PX4 failsafe (battery, RC-loss). | Check `/mavros/state` and PX4 log. See [PX4 Parameters](PX4‐Parameters) for `COM_*` failsafes. |
 | Reaches waypoint but does not stop | You called `navigate(...)` instead of `navigate_wait(...)`. | Switch to `navigate_wait`. |
 | `aruco_<id>` frame "not available" | That marker is not in the current map, or is not currently visible. | Inspect with `ros2 run tf2_tools view_frames` or `ros2 topic echo /aruco_detect/markers`. |
 | Drone moves the wrong direction with `move()` | You confused `body` and `map` axes. | `move(x=1)` is forward, **not** "east". `fly_to(x=1)` is "east on the map". |
@@ -231,13 +231,13 @@ if __name__ == '__main__':
 
 ## Next
 
-- [Drone Py API](Drone-Py-API.md) — full reference.
-- [ArUco Markers](ArUco-Markers.md) — vision setup the motion depends on.
-- [TF Frames](TF-Frames.md) — what the frame strings mean.
-- [Code Examples](Code-Examples.md) — more recipes.
+- [Drone Py API](Drone‐Py‐API) — full reference.
+- [ArUco Markers](ArUco‐Markers) — vision setup the motion depends on.
+- [TF Frames](TF‐Frames) — what the frame strings mean.
+- [Code Examples](Code‐Examples) — more recipes.
 
-**Related**: [Drone Py API](Drone-Py-API.md) · [Simple Offboard](Simple-Offboard.md) · [Code Examples](Code-Examples.md) · [TF Frames](TF-Frames.md)
+**Related**: [Drone Py API](Drone‐Py‐API) · [Simple Offboard](Simple‐Offboard) · [Code Examples](Code‐Examples) · [TF Frames](TF‐Frames)
 
 ---
 
-◀ **Previous**: [Drone Py API](Drone-Py-API.md) · **Up**: [Home](Home.md) · **Next**: [LED Strip](LED-Strip.md) ▶
+◀ **Previous**: [Drone Py API](Drone‐Py‐API) · **Up**: [Home](Home) · **Next**: [LED Strip](LED‐Strip) ▶

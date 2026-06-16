@@ -2,7 +2,7 @@
 
 Bumblebee does **not use GPS**. Indoor position is provided entirely by ArUco markers seen by the downward-facing camera. This page describes the full pipeline, the map file format, how to design your own marker field, and how the vision-pose fix-up node (`vpe_fix.py`) feeds PX4's EKF2 estimator.
 
-See also: [Camera](Camera.md), [Vision Pose Pipeline](Vision-Pose-Pipeline.md), [TF Frames](TF-Frames.md), [PX4 Parameters](PX4-Parameters.md).
+See also: [Camera](Camera), [Vision Pose Pipeline](Vision‐Pose‐Pipeline), [TF Frames](TF‐Frames), [PX4 Parameters](PX4‐Parameters).
 
 ## Pipeline at a glance
 
@@ -241,7 +241,7 @@ If `/aruco_map/pose` carries a non-zero covariance, `vpe_fix` forwards it as-is.
 | pitch | `1e6` | effectively disabled |
 | yaw | `0.05² = 0.0025 rad²` | 2.9° |
 
-The very loose Z covariance is intentional: ArUco range estimates suffer from the un-calibrated lens (see [Camera](Camera.md)). Letting baro dominate altitude is safer than chasing noisy vision Z.
+The very loose Z covariance is intentional: ArUco range estimates suffer from the un-calibrated lens (see [Camera](Camera)). Letting baro dominate altitude is safer than chasing noisy vision Z.
 
 ## Topic table
 
@@ -266,7 +266,7 @@ The very loose Z covariance is intentional: ArUco range estimates suffer from th
 | Markers detected, but the drone doesn't position itself | `EKF2_EV_CTRL` is `0` in QGC, or `/mavros/mavros/pose_cov` is silent | Check that the drone is either disarmed or in OFFBOARD — `vpe_fix` only publishes then. `ros2 topic hz /mavros/mavros/pose_cov` should be ~30 Hz when armed-OFFBOARD or disarmed. |
 | Position drifts away from the true location | Either marker sizes in `map.txt` are off, or rotations are wrong | Re-measure the **black square** (not including the white border). Verify with `ros2 run tf2_ros tf2_echo aruco_map marker_<id>` — does it match what you put in `map.txt`? |
 | Marker ID detected but the drone position jumps to the wrong place | A rotation field in `map.txt` is wrong — typically `rot_z` is `0` when the marker is on a wall, or vice versa | Compare `tf2_echo aruco_map marker_<id>` against the physical marker orientation. Floor-flat = all rots 0; wall facing +X = `rot_z = π/2`. |
-| Z (altitude) is wildly off | The lens is uncalibrated — pose Z carries 5–10 % range error | This is expected. EKF2 uses baro for altitude (`POS_Z_VARIANCE = 4 m²`). For better Z, see [Sensor Calibration](Sensor-Calibration.md). |
+| Z (altitude) is wildly off | The lens is uncalibrated — pose Z carries 5–10 % range error | This is expected. EKF2 uses baro for altitude (`POS_Z_VARIANCE = 4 m²`). For better Z, see [Sensor Calibration](Sensor‐Calibration). |
 | Pose updates only when armed-OFFBOARD, never on the ground | `vpe_fix` gate sees `armed=True` and `mode != OFFBOARD` | This is correct manual-flight behaviour. To pre-warm EKF, keep the drone disarmed first — VPE will publish during disarm. |
 | `[vpe_publisher]: ParamSet failed` repeatedly | `/mavros/mavros/set` service unavailable | Wait — MAVROS takes ~5 s after launch to expose the param service. If permanent, check `ros2 node info /mavros/mavros`. |
 
@@ -279,8 +279,8 @@ The very loose Z covariance is intentional: ArUco range estimates suffer from th
 ~/ros2_ws/src/aruco_pose/map/map.txt                   # default 7-marker map
 ```
 
-**Related**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [Camera](Camera.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md) · [Optical Flow](Optical-Flow.md)
+**Related**: [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · [Camera](Camera) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples) · [Optical Flow](Optical‐Flow)
 
 ---
 
-◀ **Previous**: [Camera](Camera.md) · **Up**: [Home](Home.md) · **Next**: [Optical Flow](Optical-Flow.md) ▶
+◀ **Previous**: [Camera](Camera) · **Up**: [Home](Home) · **Next**: [Optical Flow](Optical‐Flow) ▶

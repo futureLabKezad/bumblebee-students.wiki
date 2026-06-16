@@ -39,7 +39,7 @@ systemctl status i2c-recover
 | `sys_metrics.service` | `active (running)` | HTTP :8888 |
 | `i2c-recover.service` | `inactive (dead)` ✓ | Oneshot, ran successfully at boot |
 
-`i2c-recover` reporting `inactive (dead)` after boot is **correct** — it is a `Type=oneshot` unit and exits as soon as it finishes. Check `systemctl status i2c-recover` for `status=0/SUCCESS`. Full unit details: [System-Services](System-Services.md).
+`i2c-recover` reporting `inactive (dead)` after boot is **correct** — it is a `Type=oneshot` unit and exits as soon as it finishes. Check `systemctl status i2c-recover` for `status=0/SUCCESS`. Full unit details: [System-Services](System‐Services).
 
 ## Layer 2 — Bumblebee Log
 
@@ -63,13 +63,13 @@ Look for these "ready" lines within the first ~30 s after a restart:
 |---|---|
 | `VER: timeout` (MAVROS) | Expected at 115200 baud; MAVROS retries and connects |
 | `Could not set parameter SYS_AUTOSTART` | Read-only PX4 param; vpe_fix skips it |
-| `[component_container-N] ... PROCESS_EXITED` for `sys_metrics` | Duplicate in launch, see [systemd unit](System-Services.md#sys_metricsservice) |
+| `[component_container-N] ... PROCESS_EXITED` for `sys_metrics` | Duplicate in launch, see [systemd unit](System‐Services#sys_metricsservice) |
 
 ### Bad messages
 
 | Message | What to do |
 |---|---|
-| `FCU: DeviceError` repeating | Check `/dev/ttyAMA0` permissions, see [Raspberry-Pi-Overview](Raspberry-Pi-Overview.md#serial-ports) |
+| `FCU: DeviceError` repeating | Check `/dev/ttyAMA0` permissions, see [Raspberry-Pi-Overview](Raspberry‐Pi‐Overview#serial-ports) |
 | `i2c write failed: Remote I/O error` | ATtiny bus wedged → `sudo systemctl restart i2c-recover bumblebee` |
 | `camera not found` | udev symlinks missing → check `/dev/main_camera`, `/dev/second_camera` |
 | Restart loop in `journalctl -u bumblebee` | See journal section below |
@@ -140,7 +140,7 @@ Returns JSON similar to:
 }
 ```
 
-A 200 OK from this endpoint also confirms `wlan0` connectivity end-to-end. Unit: [System-Services › sys_metrics.service](System-Services.md#sys_metricsservice).
+A 200 OK from this endpoint also confirms `wlan0` connectivity end-to-end. Unit: [System-Services › sys_metrics.service](System‐Services#sys_metricsservice).
 
 ## Layer 6 — PX4 Heartbeat
 
@@ -185,12 +185,12 @@ If all eight pass, proceed to the flight scripts in `~/ros2_ws/src/bumblebee/exa
 
 ## Next
 
-- View the camera feed: [Video-Stream](Video-Stream.md)
-- Understand the individual units: [System-Services](System-Services.md)
-- Network not reachable? [Wi-Fi-Connection](Wi-Fi-Connection.md)
+- View the camera feed: [Video-Stream](Video‐Stream)
+- Understand the individual units: [System-Services](System‐Services)
+- Network not reachable? [Wi-Fi-Connection](Wi‐Fi‐Connection)
 
-**Related**: [SSH Access](SSH-Access.md) · [System Services](System-Services.md) · [Logs](Logs.md) · [Troubleshooting](Troubleshooting.md)
+**Related**: [SSH Access](SSH‐Access) · [System Services](System‐Services) · [Logs](Logs) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [SSH Access](SSH-Access.md) · **Up**: [Home](Home.md) · **Next**: [Video Stream](Video-Stream.md) ▶
+◀ **Previous**: [SSH Access](SSH‐Access) · **Up**: [Home](Home) · **Next**: [Video Stream](Video‐Stream) ▶

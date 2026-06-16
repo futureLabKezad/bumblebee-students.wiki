@@ -39,7 +39,7 @@ drone.set_mode('OFFBOARD')
 drone.arming(True)
 ```
 
-But you almost never call those directly — `drone.takeoff()` does both for you with safety guards (see [Drone Py API](Drone-Py-API.md)).
+But you almost never call those directly — `drone.takeoff()` does both for you with safety guards (see [Drone Py API](Drone‐Py‐API)).
 
 Enter OFFBOARD from CLI:
 
@@ -88,7 +88,7 @@ The only AUTO mode Bumblebee actively uses. It is triggered by:
 | Setpoint timeout | PX4 auto-falls into AUTO.LAND if OFFBOARD setpoints drop |
 | QGC button | "Land" button in QGroundControl |
 
-Descent rate is `MPC_LAND_SPEED` (default `1.5` m/s — see [PX4 Parameters](PX4-Parameters.md)). `drone.safe_land()` forces it to `0.4` before triggering land:
+Descent rate is `MPC_LAND_SPEED` (default `1.5` m/s — see [PX4 Parameters](PX4‐Parameters)). `drone.safe_land()` forces it to `0.4` before triggering land:
 
 ```python
 def safe_land(...):
@@ -174,14 +174,14 @@ The `mode` field surfaces in `drone.get_telemetry().mode` for Python consumers.
 
 ## See also
 
-- [PX4 Parameters](PX4-Parameters.md) — `COM_*`, `MPC_LAND_SPEED`, `COM_RCL_EXCEPT`.
-- [RC Setup](RC-Setup.md) — how RC sticks can override OFFBOARD.
-- [Simple Offboard](Simple-Offboard.md) — the 50 Hz setpoint loop.
-- [Drone Py API](Drone-Py-API.md) — `takeoff`, `safe_land`, `set_mode`.
-- [Vision Pose Pipeline](Vision-Pose-Pipeline.md) — gate logic that opens with OFFBOARD.
+- [PX4 Parameters](PX4‐Parameters) — `COM_*`, `MPC_LAND_SPEED`, `COM_RCL_EXCEPT`.
+- [RC Setup](RC‐Setup) — how RC sticks can override OFFBOARD.
+- [Simple Offboard](Simple‐Offboard) — the 50 Hz setpoint loop.
+- [Drone Py API](Drone‐Py‐API) — `takeoff`, `safe_land`, `set_mode`.
+- [Vision Pose Pipeline](Vision‐Pose‐Pipeline) — gate logic that opens with OFFBOARD.
 
-**Related**: [PX4 Parameters](PX4-Parameters.md) · [RC Setup](RC-Setup.md) · [Simple Offboard](Simple-Offboard.md) · [MAVROS Integration](MAVROS-Integration.md) · [Safety](Safety.md)
+**Related**: [PX4 Parameters](PX4‐Parameters) · [RC Setup](RC‐Setup) · [Simple Offboard](Simple‐Offboard) · [MAVROS Integration](MAVROS‐Integration) · [Safety](Safety)
 
 ---
 
-◀ **Previous**: [PX4 Params Backup](PX4-Params-Backup.md) · **Up**: [Home](Home.md) · **Next**: [RC Setup](RC-Setup.md) ▶
+◀ **Previous**: [PX4 Params Backup](PX4‐Params‐Backup) · **Up**: [Home](Home) · **Next**: [RC Setup](RC‐Setup) ▶

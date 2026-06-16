@@ -2,7 +2,7 @@
 
 This chapter follows a single byte of position data from a pixel in the downward camera all the way into the PX4 EKF2. Understanding this path is the prerequisite for debugging "the drone jumped when I switched to OFFBOARD" or "vpe is publishing but PX4 doesn't see it".
 
-> **About the gate.** The flash default for `EKF2_EV_CTRL` on this drone is `15` (vision fusion enabled — see [PX4 Params Backup](PX4-Params-Backup.md)). The job of the `vpe_fix.py` gate is to flip `EKF2_EV_CTRL` to `0` while the drone is armed in a non-OFFBOARD mode (so manual RC flight is not fought by the vision estimator) and back to `15` when entering OFFBOARD or while disarmed. This is the **single most important runtime parameter change** Bumblebee performs.
+> **About the gate.** The flash default for `EKF2_EV_CTRL` on this drone is `15` (vision fusion enabled — see [PX4 Params Backup](PX4‐Params‐Backup)). The job of the `vpe_fix.py` gate is to flip `EKF2_EV_CTRL` to `0` while the drone is armed in a non-OFFBOARD mode (so manual RC flight is not fought by the vision estimator) and back to `15` when entering OFFBOARD or while disarmed. This is the **single most important runtime parameter change** Bumblebee performs.
 
 The pipeline:
 
@@ -10,10 +10,10 @@ The pipeline:
 
 
 Related:
-- [System-Architecture](System-Architecture.md)
-- [MAVROS-Integration § Vision pose](MAVROS-Integration.md#vision-pose-mavrosmavrospose_cov-not-mavrosvision_posepose) — why the topic name is what it is
-- [TF-Frames](TF-Frames.md) — `aruco_map` subtree
-- [Launch-Pipeline § ArUco pipeline](Launch-Pipeline.md#aruco-pipeline-delayed-include)
+- [System-Architecture](System‐Architecture)
+- [MAVROS-Integration § Vision pose](MAVROS‐Integration#vision-pose-mavrosmavrospose_cov-not-mavrosvision_posepose) — why the topic name is what it is
+- [TF-Frames](TF‐Frames) — `aruco_map` subtree
+- [Launch-Pipeline § ArUco pipeline](Launch‐Pipeline#aruco-pipeline-delayed-include)
 
 ## Roles in the pipeline
 
@@ -101,7 +101,7 @@ self.vpe_pub = self.create_publisher(
     PoseWithCovarianceStamped, '/mavros/mavros/pose_cov', 1)
 ```
 
-Topic name is **`/mavros/mavros/pose_cov`**, not `/mavros/vision_pose/pose`. See [MAVROS-Integration § Vision pose](MAVROS-Integration.md#vision-pose-mavrosmavrospose_cov-not-mavrosvision_posepose) for why.
+Topic name is **`/mavros/mavros/pose_cov`**, not `/mavros/vision_pose/pose`. See [MAVROS-Integration § Vision pose](MAVROS‐Integration#vision-pose-mavrosmavrospose_cov-not-mavrosvision_posepose) for why.
 
 ### Gate logic
 
@@ -332,8 +332,8 @@ ros2 topic hz /mavros/mavros/pose_cov
 
 If steps 1–3 pass but step 5 fails, suspect `EKF2_EV_CTRL`. If 1–2 pass but 3 doesn't, suspect gate state in `vpe_fix`. If 1 fails, the issue is upstream — camera, image_fix, or detection thresholds.
 
-**Related**: [ArUco Markers](ArUco-Markers.md) · [Camera](Camera.md) · [MAVROS Integration](MAVROS-Integration.md) · [TF Frames](TF-Frames.md) · [Optical Flow](Optical-Flow.md)
+**Related**: [ArUco Markers](ArUco‐Markers) · [Camera](Camera) · [MAVROS Integration](MAVROS‐Integration) · [TF Frames](TF‐Frames) · [Optical Flow](Optical‐Flow)
 
 ---
 
-◀ **Previous**: [TF Frames](TF-Frames.md) · **Up**: [Home](Home.md) · **Next**: [Logs](Logs.md) ▶
+◀ **Previous**: [TF Frames](TF‐Frames) · **Up**: [Home](Home) · **Next**: [Logs](Logs) ▶

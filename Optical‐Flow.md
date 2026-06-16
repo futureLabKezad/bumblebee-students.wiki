@@ -1,6 +1,6 @@
 # Optical Flow
 
-**Status: disabled on the current Bumblebee build.** All indoor positioning is handled by ArUco markers — see [ArUco Markers](ArUco-Markers.md).
+**Status: disabled on the current Bumblebee build.** All indoor positioning is handled by ArUco markers — see [ArUco Markers](ArUco‐Markers).
 
 This page is intentionally short. It exists so flight scripts can refer to it when explaining why no flow-based velocity feedback is available, and so anyone porting an older flow-based example knows where to look.
 
@@ -53,14 +53,14 @@ The `optical_flow_node` is still built into the `bumblebee` package — only the
 | Caveat | Why |
 |---|---|
 | You must also stop `vpe_fix` from publishing, or change the EKF2 fusion mask | Otherwise EKF2 will receive both an ArUco pose and an OF velocity and the estimate will fight itself. |
-| Calibration matters | The current `main_camera_640x480.yaml` is a default pinhole — see [Camera](Camera.md). Bad intrinsics give bad metric flow. |
+| Calibration matters | The current `main_camera_640x480.yaml` is a default pinhole — see [Camera](Camera). Bad intrinsics give bad metric flow. |
 | The ROI is centred — make sure it sees the floor | `roi_rad: 0.8` is the half-cone in radians around the camera optical axis used for flow. |
 
 ## Better alternatives
 
 | If you need... | Use this |
 |---|---|
-| Indoor positioning without GPS | [ArUco Markers](ArUco-Markers.md) — what we already do |
+| Indoor positioning without GPS | [ArUco Markers](ArUco‐Markers) — what we already do |
 | Velocity feedback for outdoor or feature-poor floors | A dedicated PMW3901 optical-flow sensor wired directly to the FCU. PX4 supports it natively over the same MAVLink link, with no companion processing needed. |
 | Position hold over a non-marked area | Combine ArUco "anchor" markers at the corners with PX4's built-in position hold once EKF has locked. |
 
@@ -71,10 +71,10 @@ The `optical_flow_node` is still built into the `bumblebee` package — only the
 ~/ros2_ws/src/bumblebee/launch/bumblebee.launch.py        # `optical_flow` argument (default: false)
 ```
 
-See [Vision Pose Pipeline](Vision-Pose-Pipeline.md) for how the ArUco-based replacement integrates with EKF2.
+See [Vision Pose Pipeline](Vision‐Pose‐Pipeline) for how the ArUco-based replacement integrates with EKF2.
 
-**Related**: [Vision Pose Pipeline](Vision-Pose-Pipeline.md) · [ArUco Markers](ArUco-Markers.md) · [Sensor Calibration](Sensor-Calibration.md) · [PX4 Parameters](PX4-Parameters.md)
+**Related**: [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · [ArUco Markers](ArUco‐Markers) · [Sensor Calibration](Sensor‐Calibration) · [PX4 Parameters](PX4‐Parameters)
 
 ---
 
-◀ **Previous**: [ArUco Markers](ArUco-Markers.md) · **Up**: [Home](Home.md) · **Next**: [Code Examples](Code-Examples.md) ▶
+◀ **Previous**: [ArUco Markers](ArUco‐Markers) · **Up**: [Home](Home) · **Next**: [Code Examples](Code‐Examples) ▶

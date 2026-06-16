@@ -204,18 +204,18 @@ sudo systemctl restart led-default
 
 ## Safety rules
 
-1. **Never** write to LEDs from a ROS 2 timer callback at >20 Hz. I2C transactions block the executor and may starve MAVROS pose subscribers. See [Known Issues](Known-Issues.md).
+1. **Never** write to LEDs from a ROS 2 timer callback at >20 Hz. I2C transactions block the executor and may starve MAVROS pose subscribers. See [Known Issues](Known‐Issues).
 2. **Never** write to I2C from a failsafe handler. A wedged ATtiny can only be recovered by a physical reset of the drone.
 3. **Always** call `drone.led_release_control()` in a `finally` block. If your script crashes with the lock file still present, `led-default.service` stays paused until you remove `/tmp/led_busy` manually.
 
 ## See also
 
-- [GPIO and I2C](GPIO-and-I2C.md) — full register map of the ATtiny.
-- [Drone Py API](Drone-Py-API.md#led-strip) — LED API in the main reference.
-- [Known Issues](Known-Issues.md) — I2C bus contention notes.
+- [GPIO and I2C](GPIO‐and‐I2C) — full register map of the ATtiny.
+- [Drone Py API](Drone‐Py‐API#led-strip) — LED API in the main reference.
+- [Known Issues](Known‐Issues) — I2C bus contention notes.
 
-**Related**: [GPIO and I2C](GPIO-and-I2C.md) · [Drone Py API](Drone-Py-API.md) · [Code Examples](Code-Examples.md)
+**Related**: [GPIO and I2C](GPIO‐and‐I2C) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples)
 
 ---
 
-◀ **Previous**: [Motion Control](Motion-Control.md) · **Up**: [Home](Home.md) · **Next**: [GPIO and I2C](GPIO-and-I2C.md) ▶
+◀ **Previous**: [Motion Control](Motion‐Control) · **Up**: [Home](Home) · **Next**: [GPIO and I2C](GPIO‐and‐I2C) ▶

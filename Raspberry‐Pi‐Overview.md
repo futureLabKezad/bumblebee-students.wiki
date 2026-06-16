@@ -31,7 +31,7 @@ Linux lb 6.8.0-1051-raspi #55-Ubuntu SMP PREEMPT_DYNAMIC aarch64 GNU/Linux
 | Throttling | `throttled=0x0` (no undervoltage, no thermal) | `vcgencmd get_throttled` |
 | Temperature | typical 45–60 °C in flight | `vcgencmd measure_temp` |
 
-`vcgencmd get_throttled` returning `0x0` is the canonical "power and cooling are healthy" signal. Any nonzero value means the SoC was throttled or saw an undervoltage event — see [System-Self-Check](System-Self-Check.md).
+`vcgencmd get_throttled` returning `0x0` is the canonical "power and cooling are healthy" signal. Any nonzero value means the SoC was throttled or saw an undervoltage event — see [System-Self-Check](System‐Self‐Check).
 
 ## User and Filesystem Layout
 
@@ -48,12 +48,12 @@ The drone has a single user `lb` (uid 1000, member of groups `dialout`, `i2c`, `
 | `/home/lb/mavros_params.yaml` | MAVROS runtime config (`tf.send`, frame ids, etc.) |
 | `/home/lb/.ros/camera_info/` | Camera calibration YAMLs |
 | `/tmp/bumblebee.log` | Runtime log of the main ROS launch |
-| `/etc/systemd/system/bumblebee.service` | Main systemd unit (see [System-Services](System-Services.md)) |
+| `/etc/systemd/system/bumblebee.service` | Main systemd unit (see [System-Services](System‐Services)) |
 | `/etc/udev/rules.d/99-bumblebee-cameras.rules` | Stable camera symlinks |
 
 ### Workspace Convention
 
-When you SCP a Python script to the drone, copy it into `install/` so the running stack picks it up immediately. When you edit a launch file, copy it to **both** `install/` and `src/` so the next `colcon build` does not silently revert it. See [SSH-Access](SSH-Access.md) for the full deploy workflow.
+When you SCP a Python script to the drone, copy it into `install/` so the running stack picks it up immediately. When you edit a launch file, copy it to **both** `install/` and `src/` so the next `colcon build` does not silently revert it. See [SSH-Access](SSH‐Access) for the full deploy workflow.
 
 ## Video Devices
 
@@ -70,7 +70,7 @@ SUBSYSTEM=="video4linux", ENV{ID_PATH}=="platform-1f00128000.csi", ATTR{index}==
 SUBSYSTEM=="video4linux", ENV{ID_PATH}=="platform-1f00110000.csi", ATTR{index}=="0", SYMLINK+="second_camera"
 ```
 
-Both `v4l2_camera_node` instances in `bumblebee.launch.py` reference the symlinks, so cameras stay correctly assigned even when the kernel renumbers `/dev/videoN`. For the full pipeline (including the PiSP 5-row stride workaround), see [Video-Stream](Video-Stream.md).
+Both `v4l2_camera_node` instances in `bumblebee.launch.py` reference the symlinks, so cameras stay correctly assigned even when the kernel renumbers `/dev/videoN`. For the full pipeline (including the PiSP 5-row stride workaround), see [Video-Stream](Video‐Stream).
 
 ## Serial Ports
 
@@ -80,7 +80,7 @@ Both `v4l2_camera_node` instances in `bumblebee.launch.py` reference the symlink
 | `/dev/ttyAMA10` | Reserved — not used by the stack |
 | `/dev/ttyUSB*` | Not present (no FTDI adapters) |
 
-`bumblebee.service` runs two `ExecStartPre=+` hooks (`chgrp dialout /dev/ttyAMA0`, `chmod 660 /dev/ttyAMA0`) so the unprivileged `lb` user (member of `dialout`) can open the FCU port without sudo. Unit details: [System-Services](System-Services.md#bumblebeeservice).
+`bumblebee.service` runs two `ExecStartPre=+` hooks (`chgrp dialout /dev/ttyAMA0`, `chmod 660 /dev/ttyAMA0`) so the unprivileged `lb` user (member of `dialout`) can open the FCU port without sudo. Unit details: [System-Services](System‐Services#bumblebeeservice).
 
 ## I2C — ATtiny Peripheral
 
@@ -92,7 +92,7 @@ The drone has a single ATtiny coprocessor at I2C-1 address `0x30`, driving the R
 | Slave address | `0x30` |
 | Driven by | `led-default.service`, `servo_rc`, `wheel_rc` |
 
-The ATtiny is known to **wedge its I2C state machine across reboots**. The oneshot unit `i2c-recover.service` runs *before* `bumblebee.service` and wiggles SCL/SDA over GPIO to unstick the bus. See [System-Services](System-Services.md#i2c-recoverservice).
+The ATtiny is known to **wedge its I2C state machine across reboots**. The oneshot unit `i2c-recover.service` runs *before* `bumblebee.service` and wiggles SCL/SDA over GPIO to unstick the bus. See [System-Services](System‐Services#i2c-recoverservice).
 
 Plain `i2cdetect -y 1` as user `lb` will fail without sudo — that is by design, the production services bypass this by running as root or via udev permissions.
 
@@ -104,7 +104,7 @@ Plain `i2cdetect -y 1` as user `lb` will fail without sudo — that is by design
 | `eth0` | NO-CARRIER | Comes up if a cable is plugged in |
 | `lo` | UP, `127.0.0.1/8` | Loopback |
 
-The Wi-Fi side has two operating modes (client + fallback AP) — full reference in [Wi-Fi-Connection](Wi-Fi-Connection.md).
+The Wi-Fi side has two operating modes (client + fallback AP) — full reference in [Wi-Fi-Connection](Wi‐Fi‐Connection).
 
 ## Common One-Liners
 
@@ -119,10 +119,10 @@ ssh lb@<drone-ip> 'vcgencmd get_throttled; vcgencmd measure_temp; free -h | head
 ssh lb@<drone-ip> 'ls -l /dev/main_camera /dev/second_camera'
 ```
 
-For deeper diagnostics see [System-Self-Check](System-Self-Check.md).
+For deeper diagnostics see [System-Self-Check](System‐Self‐Check).
 
-**Related**: [Hardware Overview](Hardware-Overview.md) · [Wi Fi Connection](Wi-Fi-Connection.md) · [SSH Access](SSH-Access.md) · [System Services](System-Services.md)
+**Related**: [Hardware Overview](Hardware‐Overview) · [Wi Fi Connection](Wi‐Fi‐Connection) · [SSH Access](SSH‐Access) · [System Services](System‐Services)
 
 ---
 
-◀ **Previous**: [RC Setup](RC-Setup.md) · **Up**: [Home](Home.md) · **Next**: [Wi-Fi Connection](Wi-Fi-Connection.md) ▶
+◀ **Previous**: [RC Setup](RC‐Setup) · **Up**: [Home](Home) · **Next**: [Wi-Fi Connection](Wi‐Fi‐Connection) ▶

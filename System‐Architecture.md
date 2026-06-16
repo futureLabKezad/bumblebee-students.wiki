@@ -1,14 +1,14 @@
 # System Architecture
 
-This chapter is the big-picture map of the Bumblebee software stack on the Raspberry Pi 5 that lives at `<drone-ip>`. Everything is ROS 2 Jazzy, MAVROS 2.14.0, and a PX4 autopilot. Use this page as the index for the rest of the [Internals](Home.md) section.
+This chapter is the big-picture map of the Bumblebee software stack on the Raspberry Pi 5 that lives at `<drone-ip>`. Everything is ROS 2 Jazzy, MAVROS 2.14.0, and a PX4 autopilot. Use this page as the index for the rest of the [Internals](Home) section.
 
 Related deep dives:
-- [Launch-Pipeline](Launch-Pipeline.md) — every node started by `bumblebee.launch.py`
-- [ROS-2-Graph](ROS-2-Graph.md) — the running topic/service/node graph
-- [Simple-Offboard](Simple-Offboard.md) — the C++ flight core
-- [MAVROS-Integration](MAVROS-Integration.md) — quirks of MAVROS 2.14.0
-- [TF-Frames](TF-Frames.md) — coordinate frames
-- [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md) — ArUco → EKF2
+- [Launch-Pipeline](Launch‐Pipeline) — every node started by `bumblebee.launch.py`
+- [ROS-2-Graph](ROS‐2‐Graph) — the running topic/service/node graph
+- [Simple-Offboard](Simple‐Offboard) — the C++ flight core
+- [MAVROS-Integration](MAVROS‐Integration) — quirks of MAVROS 2.14.0
+- [TF-Frames](TF‐Frames) — coordinate frames
+- [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline) — ArUco → EKF2
 
 ## One diagram of the whole stack
 
@@ -34,7 +34,7 @@ Important property: **a change in layer N can only affect layers ≥ N**. A stud
 The control loop has three hard real-time constraints that are difficult to satisfy in Python on a Pi 5:
 
 1. **PX4 requires a 50 Hz setpoint stream**. If the stream drops below ~2 Hz for more than 0.5 s, PX4 leaves OFFBOARD and falls into `HOLD` or `LAND`. A Python timer can hit 50 Hz on a Pi 5, but a single garbage-collection pause can break the cadence.
-2. **Blocking-safe service handlers**. `/navigate` with `auto_arm=true` calls `set_mode("OFFBOARD")` and `arming(true)` — both are async MAVROS service calls that need their response callbacks to land on a *different* thread than the one waiting on `future.wait_for()`. The C++ executor with two callback groups (`cb_grp_srvs_` + `cb_grp_concurrent_`) makes this trivial; rclpy does not have an equivalent today. See [Simple-Offboard § Threading](Simple-Offboard.md#threading-model).
+2. **Blocking-safe service handlers**. `/navigate` with `auto_arm=true` calls `set_mode("OFFBOARD")` and `arming(true)` — both are async MAVROS service calls that need their response callbacks to land on a *different* thread than the one waiting on `future.wait_for()`. The C++ executor with two callback groups (`cb_grp_srvs_` + `cb_grp_concurrent_`) makes this trivial; rclpy does not have an equivalent today. See [Simple-Offboard § Threading](Simple‐Offboard#threading-model).
 3. **TF lookups at high rate** with sub-millisecond latency budgets. The setpoint timer needs current pose-from-MAVROS every tick (20 ms). C++ tf2 is ~3× faster than rclpy tf2_ros in our measurements.
 
 The C++ node is a port of Copter Express's `simple_offboard` from the `clover` project, originally written for ROS 1 Noetic and re-targeted at ROS 2 Jazzy. It is single-purpose: receive a target, publish setpoints, manage OFFBOARD/arming, and broadcast two TF edges (`base_link → body`, `map → navigate_target`).
@@ -102,7 +102,7 @@ main_camera (10 Hz RGB after camera_fix)
     → PX4 EKF2  ←  fuses with IMU + baro
 ```
 
-`vpe_fix` is the lynchpin — it gates vision fusion on/off based on flight mode and patches the 10 Hz ArUco rate up to the 30 Hz that PX4 EKF2 expects to see. Full details in [Vision-Pose-Pipeline](Vision-Pose-Pipeline.md).
+`vpe_fix` is the lynchpin — it gates vision fusion on/off based on flight mode and patches the 10 Hz ArUco rate up to the 30 Hz that PX4 EKF2 expects to see. Full details in [Vision-Pose-Pipeline](Vision‐Pose‐Pipeline).
 
 The key consequence: **the same pose that simple_offboard reads from `/mavros/mavros/pose` is already fused with vision**. The flight core does not see the ArUco pipeline directly; it sees PX4's best estimate, post-EKF2.
 
@@ -114,7 +114,7 @@ The natural question is: Copter Express ships an entire educational drone stack 
 |---|---|
 | **ROS 1 is dead** | ROS 1 Noetic is the last ROS 1 release. End-of-life is May 2025. Building a curriculum on it now is buying technical debt. |
 | **PX4 / MAVROS migration** | MAVROS 2.x changed topic names, node names, and QoS defaults. The original `simple_offboard.cpp` literally does not compile against MAVROS 2. We had to port it. |
-| **Pi 5 / libcamera** | Clover targeted Pi 3/4 with the legacy `bcm2835-v4l2` camera driver. The Pi 5 has a new PiSP ISP and only works through libcamera; the v4l2-compat shim from the RPi libcamera fork 0.7.0 is required (see [Launch-Pipeline § libcamera shim](Launch-Pipeline.md#libcamera-shim)). |
+| **Pi 5 / libcamera** | Clover targeted Pi 3/4 with the legacy `bcm2835-v4l2` camera driver. The Pi 5 has a new PiSP ISP and only works through libcamera; the v4l2-compat shim from the RPi libcamera fork 0.7.0 is required (see [Launch-Pipeline § libcamera shim](Launch‐Pipeline#libcamera-shim)). |
 | **Two cameras** | Stock clover has one downward-facing camera. We have a downward (ArUco) *and* a forward (FPV) camera, with namespaced topics and TF frames. |
 | **I2C servo + wheel** | Not in stock clover. Local addition for the gripper and drive wheel. |
 | **Vision-pose gate** | Stock clover sends VPE unconditionally. We need it gated by `armed` and `mode` so manual flight (POSCTL) is not corrupted by ArUco. This is `vpe_fix.py`. |
@@ -134,10 +134,10 @@ What we kept from Clover: the *interface* of `simple_offboard` (the service defi
 | System metrics | `http://<drone-ip>:8888/` |
 | SSH | `ssh lb@<drone-ip>` (password `lb`) |
 
-For the full node inventory and topic table, jump to [ROS-2-Graph](ROS-2-Graph.md).
+For the full node inventory and topic table, jump to [ROS-2-Graph](ROS‐2‐Graph).
 
-**Related**: [Launch Pipeline](Launch-Pipeline.md) · [ROS 2 Graph](ROS-2-Graph.md) · [MAVROS Integration](MAVROS-Integration.md) · [Simple Offboard](Simple-Offboard.md) · [Vision Pose Pipeline](Vision-Pose-Pipeline.md)
+**Related**: [Launch Pipeline](Launch‐Pipeline) · [ROS 2 Graph](ROS‐2‐Graph) · [MAVROS Integration](MAVROS‐Integration) · [Simple Offboard](Simple‐Offboard) · [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 ---
 
-◀ **Previous**: [Gazebo Setup (macOS)](Bumblebee-Gazeba-Setup-(macOS).md) · **Up**: [Home](Home.md) · **Next**: [Launch Pipeline](Launch-Pipeline.md) ▶
+◀ **Previous**: [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS)) · **Up**: [Home](Home) · **Next**: [Launch Pipeline](Launch‐Pipeline) ▶
