@@ -21,7 +21,9 @@ They share one Python library — [`drone.py`](Drone‐Py‐API) — which wraps
 | `get_telemetry.py` | Print one telemetry snapshot and exit | Useful for "is the EKF up?" |
 | `check_aruco.py` | Block until a marker is visible | Used as a guard at the start of every flight script |
 | `set_params.py` | Tune PX4 parameters from Python | Calls the `ParamSetV2` service |
-| `led.py` / `led_strip.py` / `led_default.py` | LED-strip demos | I2C to ATtiny at `0x30` |
+| `led.py` / `led_strip.py` | LED-strip demos | I2C to ATtiny at `0x30` |
+| `animations/*.py` | Standalone LED animations: `breathing`, `fire`, `police`, `rainbow`, `strobe`, `theater` | Use `led_take_control()`; see [LED Strip](LED‐Strip) |
+| `misc/play_tunes.py` | Play the buzzer tune presets in sequence | `play_tune` / `play_sound`; see [Sound and Notifications](Sound‐and‐Notifications) |
 | `servo.py` | Servo angle commands over I2C | Standard hobby servo on VSG port |
 | `wheel.py` | Wheel module speed commands over I2C | Continuous servo / ESC on VSG port |
 | `motor_test.py` | Spin each motor at low PWM (one at a time) | Quick mechanical check **with props removed** |
@@ -75,7 +77,7 @@ Key lines explained:
 | `drone.print_pos('START')` | Prints `x, y, z, yaw, mode, armed` from `/get_telemetry`. Useful as a "I am here" stamp in the log. |
 | `drone.takeoff(height=1.0, speed=1.5)` | Arms, switches to `OFFBOARD`, climbs to 1 m above the current position at 1.5 m/s. Blocks until the target Z is within tolerance. |
 | `drone.hover(seconds=5.0)` | Stays at the last commanded setpoint. Implemented as a `navigate_wait` to the current `(x, y, z)`. |
-| `drone.safe_land()` | Sets `MPC_LAND_SPEED = 0.4` (gentle), commands `AUTO.LAND`, waits for `armed=False`. |
+| `drone.safe_land()` | Commands `AUTO.LAND` and verifies the descent (`armed=False`, low and slow) before disarming. The descent rate `MPC_LAND_SPEED` is owned by the vpe_fix gate, not this call. |
 
 ### 2. `example_flight.py` — body-frame and map-frame moves
 
@@ -216,6 +218,47 @@ drone.navigate_wait(x=0, y=0, z=0.3, frame_id='aruco_0',
 
 That hovers 30 cm directly above marker 0 regardless of where `map` thinks it is.
 
+### 5. Lights and sound feedback
+
+The LED strips and buzzer make a flight readable from across the room. The `drone.led_*`
+animations and `drone.play_sound` calls auto-manage the `/tmp/led_busy` lock and the buzzer, so
+you can drop them straight into a mission. See [LED Strip](LED‐Strip) and
+[Sound and Notifications](Sound‐and‐Notifications) for the full APIs.
+
+```python
+import sys
+sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')
+import drone
+
+drone.enable_safe_interrupt()
+if not drone.check_aruco(timeout=10):
+    sys.exit(1)
+
+drone.play_sound('arming')                 # ready chirp
+drone.led_blink(0, 255, 0, freq=2.0)       # green "armed" blink
+
+drone.takeoff(1.0)
+drone.led_solid(0, 0, 255)                 # hold blue while flying (duration=None keeps the lock)
+
+try:
+    drone.fly_to(0, 1.5, 1.0)
+    drone.fly_to(0, 0, 1.0)
+    drone.play_sound('victory')            # success
+    drone.led_rainbow(duration=3.0)        # celebrate (releases the lock)
+except Exception:
+    drone.play_sound('fail')               # failure
+    drone.led_strobe(255, 0, 0)            # red alarm strobe
+    raise
+finally:
+    drone.play_sound('land')
+    drone.safe_land(x=0, y=0)
+    drone.led_off()
+```
+
+> `led_solid(...)` with the default `duration=None` holds the colour and keeps the lock, so
+> `notify_manager` stays paused for the whole flight. The next animation (`led_rainbow`) takes over
+> and releases the lock when it finishes; `led_off()` at the end is a belt-and-braces cleanup.
+
 ## How to add and run your own script
 
 ### On your workstation
@@ -271,7 +314,8 @@ sshpass -p lb ssh lb@<drone-ip> \
 | 4 | *(optional)* `drone.set_aruco_map([...])` | Use a custom marker layout |
 | 5 | `drone.takeoff(height, speed)` | Arm + OFFBOARD + climb |
 | 6 | `drone.fly_to(...)` / `drone.move(...)` / `drone.navigate_wait(...)` | Mission body |
-| 7 | `drone.safe_land(x=..., y=...)` | Always end with a controlled landing — never just `exit()` while airborne |
+| 7 | *(optional)* `drone.play_sound(...)` / `drone.led_*(...)` | Audible/visible feedback — see [Sound and Notifications](Sound‐and‐Notifications) and [LED Strip](LED‐Strip) |
+| 8 | `drone.safe_land(x=..., y=...)` | Always end with a controlled landing — never just `exit()` while airborne |
 
 Following these 7 steps in order is the safest pattern for educational use. Skipping step 2 is the most common cause of "the drone took off and drifted into the wall" — without ArUco, the EKF has no horizontal reference.
 
@@ -281,12 +325,12 @@ Following these 7 steps in order is the safest pattern for educational use. Skip
 |---|---|
 | `takeoff` decides when to arm | `drone.py` — `takeoff()` calls `navigate_wait(auto_arm=True)`, which calls `/navigate` with `auto_arm=true`, handled in `src/simple_offboard.cpp` |
 | `check_aruco` checks for markers | `drone.py` — `check_aruco()` subscribes to `/aruco_detect/markers` and waits for a non-empty `MarkerArray` |
-| `safe_land` does precision land | `drone.py` — `safe_land()` first does `navigate_wait(x, y, z=current)` at low speed, then sets `MPC_LAND_SPEED = 0.4` via `set_param`, then calls `/land` |
+| `safe_land` does precision land | `drone.py` — `safe_land()` first does `navigate_wait(x, y, z=current)` at low speed, then calls `/land` and verifies the descent before disarming |
 | `set_aruco_map` updates the map at runtime | `drone.py` — calls `aruco_detect.py`'s map service. See [ArUco Markers](ArUco‐Markers). |
 
 See the [drone.py API](Drone‐Py‐API) for the full function reference.
 
-**Related**: [Drone Py API](Drone‐Py‐API) · [Motion Control](Motion‐Control) · [ArUco Markers](ArUco‐Markers) · [LED Strip](LED‐Strip) · [Programming Introduction](Programming‐Introduction)
+**Related**: [Drone Py API](Drone‐Py‐API) · [Motion Control](Motion‐Control) · [ArUco Markers](ArUco‐Markers) · [LED Strip](LED‐Strip) · [Sound and Notifications](Sound‐and‐Notifications) · [Programming Introduction](Programming‐Introduction)
 
 ---
 

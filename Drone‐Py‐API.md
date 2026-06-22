@@ -1,6 +1,6 @@
 # Drone Py API
 
-Complete reference for the `drone` module that lives at `~/ros2_ws/src/bumblebee/examples/drone.py` (717 lines). This is the only library you need for almost every flight script on Bumblebee.
+Complete reference for the `drone` module that lives at `~/ros2_ws/src/bumblebee/examples/drone.py`. This is the only library you need for almost every flight script on Bumblebee. It covers flight, ArUco/vision pre-flight gates, the LED strip, and the buzzer.
 
 > All functions in this chapter assume you have already imported the module:
 >
@@ -14,7 +14,7 @@ Complete reference for the `drone` module that lives at `~/ros2_ws/src/bumblebee
 
 ### `_init()` (automatic)
 
-Internal. Called automatically on the first public call. Initialises `rclpy`, creates a hidden node named `flight`, builds service clients for `/get_telemetry`, `/navigate`, `/land`, `/mavros/cmd/arming`, `/mavros/set_mode`, `/mavros/mavros/set`, and spins a `MultiThreadedExecutor` in a daemon thread.
+Internal. Called automatically on the first public call. Initialises `rclpy`, creates a hidden node named `flight`, builds service clients for `/get_telemetry`, `/navigate`, `/land`, `/mavros/cmd/arming`, `/mavros/set_mode`, `/vpe_fix/set_param`, subscribes to the ArUco quality topics `/aruco_detect/markers_used` and `/aruco_detect/yaw_locked`, and spins a `MultiThreadedExecutor` in a daemon thread. The `/mavros/play_tune` publisher (for the buzzer) is created lazily on the first `play_tune()` call.
 
 First call adds ~1 second of latency while service servers are discovered. You never call `_init()` directly.
 
@@ -72,7 +72,7 @@ drone.print_pos('AFTER_TAKEOFF')
 
 These functions return only when the drone has arrived (or timed out). They are what you want 95% of the time.
 
-### `navigate_wait(x=0.0, y=0.0, z=0.0, yaw=NaN, speed=0.5, frame_id='body', tolerance=0.2, auto_arm=False, phase='FLIGHT', timeout=60.0)`
+### `navigate_wait(x=0.0, y=0.0, z=0.0, yaw=NaN, speed=0.5, frame_id='body', tolerance=0.2, auto_arm=False, phase='FLIGHT', timeout=60.0, tolerance_adaptive=False, vision_timeout=6.0)`
 
 Core navigation primitive. Sends `/navigate`, then polls `get_telemetry(frame_id='navigate_target')` and waits until the distance to the target is under `tolerance`.
 
@@ -85,6 +85,8 @@ Core navigation primitive. Sends `/navigate`, then polls `get_telemetry(frame_id
 | `tolerance` | `0.2 m` | Position error at which we consider the move done. |
 | `auto_arm` | `False` | If `True`, switch to OFFBOARD + arm before sending setpoints. |
 | `timeout` | `60.0 s` | Returns `False` if not reached in time. |
+| `tolerance_adaptive` | `False` | If `True`, override `tolerance` from the ArUco marker count: ≥2 markers → 0.15 m, 1 marker → 0.25 m. |
+| `vision_timeout` | `6.0 s` | If markers go unseen for this long, fail over to `AUTO.LAND` instead of flying blind. |
 
 Returns `True` on success, `False` on timeout, unexpected disarm, or `should_land`.
 
@@ -94,9 +96,19 @@ drone.navigate_wait(x=1.0, y=0.0, z=1.5, frame_id='map', tolerance=0.15)
 
 > Internal behaviour: retries the initial `/navigate` up to 5 times if it returns "No local position" — this absorbs the brief EKF2 stutter that sometimes occurs right after a vision pose jump.
 
-### `takeoff(height=1.0, speed=0.8)`
+`navigate_wait` runs several safety watchdogs while it waits, each of which aborts to a safe
+state rather than continuing a bad flight:
 
-Arms and climbs. Reads the current pose, then calls `navigate_wait(x=t.x, y=t.y, z=t.z+height, frame_id='map', auto_arm=True, tolerance=0.15, timeout=30.0)`.
+| Guard | Trigger | Action |
+|---|---|---|
+| Vision watchdog | no markers for `vision_timeout` s | switch to `AUTO.LAND` |
+| Stale telemetry | position `NaN` > 5 s | switch to `AUTO.LAND` |
+| EKF divergence | position jump > ~3 m/s (IPPE mirror flip) | switch to `AUTO.LAND` |
+| Ground collision | `z < -0.5 m` | emergency `arming(False)` |
+
+### `takeoff(height=1.0, speed=0.4, vision_timeout=25.0)`
+
+Arms and climbs. Reads the current pose, then calls `navigate_wait(..., frame_id='map', auto_arm=True)` with X/Y locked to the current position.
 
 ```python
 drone.takeoff(height=1.5)
@@ -104,9 +116,13 @@ drone.takeoff(height=1.5)
 
 Locking X/Y in **map** frame using the **current** position prevents the body→map transform race during the arming window (where a non-zero yaw could shift the horizontal target by a few centimetres). If PX4 is currently in `AUTO.LAND/RTL/LOITER/MISSION/TAKEOFF` mode, `takeoff()` first switches to `STABILIZED` for 0.5 s before arming.
 
-### `fly_to(x, y, z=1.0, speed=0.5)`
+> `vision_timeout` is deliberately large (25 s) here: the airframe vibrates on spin-up and the
+> marker often leaves the downward camera's view as the drone leaves the ground, so the vision
+> watchdog must not trip during the climb.
 
-Alias for `navigate_wait(..., frame_id='map')`. Absolute coordinates in the map frame.
+### `fly_to(x, y, z=1.0, speed=0.5, tolerance=0.2, tolerance_adaptive=False)`
+
+Alias for `navigate_wait(..., frame_id='map')`. Absolute coordinates in the map frame. `tolerance_adaptive=True` tightens/relaxes the arrival tolerance from the live marker count.
 
 ```python
 drone.fly_to(0, 1.88, 1.0)
@@ -138,22 +154,26 @@ Calls `/land` (a `std_srvs/Trigger`). The simple_offboard then commands PX4 into
 drone.land()
 ```
 
-### `safe_land(x=None, y=None, precision_speed=0.2, precision_tolerance=0.07)`
+### `safe_land(x=None, y=None, precision_speed=0.2, precision_tolerance=0.07, timeout=25.0)`
 
 The recommended way to land.
 
 1. If `x, y` given, runs a slow precision approach to those coordinates at current `z`.
-2. `hover(1.5)` to settle.
-3. Sets `MPC_LAND_SPEED=0.4` (default PX4 is 1.5 — much harsher).
-4. Calls `/land`.
-5. Polls telemetry; when `|vz| < 0.05 m/s` and `z < 0.15 m`, sends `arming(False)`.
+2. `hover(...)` to settle, then calls `/land`.
+3. Polls telemetry and **verifies the descent** before disarming: it requires `armed=False`
+   **and** `z < 0.20 m` **and** `|vz| < 0.10 m/s` held for 0.5 s.
 
 ```python
 drone.safe_land()                # land where you are
 drone.safe_land(x=0, y=0)        # precision land over (0, 0) in map frame
 ```
 
-> Footgun: `safe_land()` does **not** restore `MPC_LAND_SPEED` afterwards. The next flight will still land slowly until you `drone.set_param('MPC_LAND_SPEED', 1.5)` or reboot.
+> The descent rate (`MPC_LAND_SPEED`) is **not** touched here — it is owned by the vpe_fix gate
+> (set at boot). `safe_land()` must not write that PX4 param.
+
+> Hard exits for safety: if `armed` flips `False` while `z > 0.50 m`, `safe_land` treats it as a
+> fall and `sys.exit(2)`; on timeout it `sys.exit(3)`. If vision is lost (markers unseen > 3 s),
+> the blind precision approach is skipped and it lands straight down instead of drifting.
 
 ## Movement — async
 
@@ -208,16 +228,45 @@ Calls `/mavros/set_mode`. Valid PX4 modes include `OFFBOARD`, `STABILIZED`, `POS
 drone.set_mode('OFFBOARD')
 ```
 
-### `set_param(param_id: str, value)`
+### `set_param(param_id, value, ttl_sec=0.0, persistent=False)`
 
-Calls `/mavros/mavros/set` (a `ParamSetV2`). The library always sends as `PARAMETER_DOUBLE`, so int values are coerced to float. For PX4 integer params, this works because PX4 casts on receive.
+Apply a PX4 parameter through the **vpe_fix gate** (`/vpe_fix/set_param`). The gate is the only
+sanctioned PX4-param writer in the stack — flight scripts never write `/mavros/mavros/set`
+directly. The gate:
+
+- reads the current PX4 value and remembers it as the *original*,
+- skips the write if PX4 already holds the requested value,
+- writes via `ParamSetV2` (with one force-pull retry on first failure),
+- **reverts** to the original on the `ARMED→DISARMED` edge, on shutdown, or when `ttl_sec` expires.
+
+| Arg | Effect |
+|---|---|
+| `ttl_sec > 0` | Auto-revert after this many seconds (and on disarm). |
+| `persistent=True` | Caller owns the value; the gate will not auto-revert (still reverts on a clean shutdown). |
+
+Returns the `SetParam` response (`.success`, `.message`, `.original_value`).
 
 ```python
-drone.set_param('MPC_LAND_SPEED', 0.4)
-drone.set_param('COM_RCL_EXCEPT', 4)        # disable RC-lost failsafe
+drone.set_param('MPC_XY_VEL_MAX', 0.6)             # reverts when the drone disarms
+drone.set_param('MPC_TKO_SPEED', 0.5, ttl_sec=20)  # reverts after 20 s or on disarm
 ```
 
-See [PX4 Parameters](PX4‐Parameters) for the full list of params we touch.
+> Because the gate restores values automatically, you no longer hand-reset params after a flight.
+> Manual PX4 config (QGC / EEPROM) stays authoritative — the gate only touches RAM for the flight.
+
+### `apply_flight_profile(profile_name='INDOOR_ARUCO')`
+
+Push every PX4 parameter from a named profile through the gate (each with `persistent=False`,
+so the whole set reverts on the `ARMED→DISARMED` edge and on clean shutdown). Call it once at the
+start of an auto-flight script — after `enable_safe_interrupt()`, before `takeoff()`. Returns the
+number of params successfully applied (or already matching).
+
+```python
+drone.apply_flight_profile('INDOOR_ARUCO')         # before takeoff()
+```
+
+Built-in profiles: `'INDOOR_ARUCO'` (gentle indoor default) and `'INDOOR_ARUCO_SLOW'` (very slow,
+for verification). See [PX4 Parameters](PX4‐Parameters) for the params each one touches.
 
 ## ArUco
 
@@ -256,11 +305,55 @@ Optional per-marker keys: `z` (default 0), `rot_z` (default 1.571), `rot_y` (def
 
 The function writes `~/ros2_ws/src/aruco_pose/map/map.txt` and then kills the `/aruco_map` node — systemd respawns it with the new map. Sleeps 3 s for the reload to complete.
 
+### `require_aruco(min_markers=1, timeout=15.0)`
+
+Pre-flight assertion: insist on at least `min_markers` visible markers. Wraps `check_aruco` and
+**raises `RuntimeError`** if the condition is not met — use it as a hard gate at the top of a
+script instead of branching on a return value.
+
+```python
+drone.require_aruco(min_markers=2, timeout=15.0)   # refuse to continue without 2 markers
+```
+
+> Single-marker geometry is ambiguous (IPPE mirror flip). `min_markers=1` only flies safely once
+> yaw is locked — see `wait_yaw_lock` below.
+
+### `wait_yaw_lock(timeout=15.0)`
+
+Block until `aruco_detect` publishes `/aruco_detect/yaw_locked = True`. Yaw lock means ≥2 markers
+were observed continuously for ≥1.5 s; once locked, single-marker frames become usable because the
+locked heading disambiguates the mirror flip. Returns `True` on lock, `False` on timeout.
+
+```python
+drone.require_aruco(min_markers=2)
+drone.wait_yaw_lock(timeout=15.0)
+```
+
+### `yaw_lock_age()`
+
+Seconds since `/aruco_detect/yaw_locked` was last `True`; `math.inf` if never. Useful for deciding
+whether single-marker navigation is currently trustworthy.
+
+### `require_vpe_link(min_hz=8.0, window=2.0, timeout=15.0)`
+
+Block until the vision-pose stream `/mavros/mavros/pose_cov` sustains at least `min_hz` over
+`window` seconds. Detects a vpe_fix self-lock or upstream silence before you arm. Raises
+`RuntimeError` on timeout.
+
+```python
+drone.require_vpe_link(min_hz=8.0, timeout=15.0)
+```
+
 ## Position stability
 
-### `wait_position_stable(stable_secs=3.0, tolerance=0.15, timeout=30.0)`
+### `wait_position_stable(stable_secs=3.0, tolerance=0.15, timeout=30.0, require_multi_markers=False, tolerance_adaptive=True)`
 
 Blocks until EKF2 has reported non-`NaN` positions whose horizontal distance stays inside `tolerance` for `stable_secs` continuous seconds. Returns `True` on success, `False` on timeout.
+
+| Arg | Effect |
+|---|---|
+| `require_multi_markers` | If `True`, also require ≥2 markers seen within the last 1 s for the whole window. |
+| `tolerance_adaptive` | If `True` (default), relax to ~0.30 m with 1 marker (PnP Z noise) and tighten to 0.15 m with ≥2. |
 
 ```python
 if not drone.wait_position_stable(stable_secs=3.0, tolerance=0.15):
@@ -268,7 +361,7 @@ if not drone.wait_position_stable(stable_secs=3.0, tolerance=0.15):
 drone.takeoff(1.0)
 ```
 
-> The file defines `wait_position_stable` **twice** (once with `threshold/samples/interval`, once with `stable_secs/tolerance`). Python keeps only the **second** definition. The signature documented above is the one that actually runs. Transient `NaN` readings shorter than 2 s are tolerated (they are TF2 timing gaps, not true EKF loss).
+> Transient `NaN` readings shorter than 2 s are tolerated (they are TF2 timing gaps, not true EKF loss).
 
 ## I2C peripherals
 
@@ -317,6 +410,7 @@ See [LED Strip](LED‐Strip) for hardware details.
 | `drone.LED_6` | 4 | ATtiny PA4 |
 | `drone.LED_ALL` | 255 | All pixels in a strip |
 | `drone.STRIP_ALL` | 255 | All strips |
+| `drone.LED_RING` | list | The six strips in physical ring order, for `led_rotate`/`led_wipe`. |
 | `drone.MAP_FILE` | `'/home/lb/ros2_ws/src/aruco_pose/map/map.txt'` | Active ArUco map. |
 
 ### `set_led(strip, led, r, g, b)`
@@ -335,7 +429,7 @@ drone.set_led(drone.STRIP_ALL, drone.LED_ALL, 0, 0, 0)  # everything off
 
 ### `led_take_control()` / `led_release_control()`
 
-Creates / removes `/tmp/led_busy`. The `led-default.service` polls this file and pauses while it exists. Call `take_control` before custom patterns, `release_control` when finished.
+Creates / removes `/tmp/led_busy`. The `notify-manager.service` polls this file and pauses while it exists. Call `take_control` before custom patterns, `release_control` when finished.
 
 ```python
 drone.led_take_control()
@@ -344,15 +438,74 @@ for i in range(11):
 drone.led_release_control()
 ```
 
+### High-level animations
+
+One-call blocking effects that auto-manage the `/tmp/led_busy` lock (pause `notify_manager` on
+entry, release in a `finally` on exit). Full signatures and examples are in
+[LED Strip](LED‐Strip#high-level-animations-1).
+
+```python
+drone.led_solid(0, 255, 0, duration=2.0)       # solid green for 2 s
+drone.led_blink(255, 0, 0, freq=2.0)
+drone.led_strobe(255, 0, 0)                    # alarm strobe
+drone.led_breathe(0, 0, 255, period=3.0, duration=6.0)
+drone.led_pulse(255, 165, 0)
+drone.led_rainbow(duration=4.0)
+drone.led_rotate(0, 255, 0, duration=5.0, speed=3.0, trail=True)
+drone.led_wipe(0, 0, 255, duration=3.0)
+```
+
+## Sound
+
+Buzzer tunes played on the flight controller via MAVROS (`/mavros/play_tune`). Full notation,
+the tune library, and the `notify_manager` state machine are documented in
+[Sound and Notifications](Sound‐and‐Notifications).
+
+### `play_tune(tune, format='QBASIC')`
+
+Play a raw QBASIC/MML tune string (≤230 chars). The `/mavros/play_tune` publisher is created on
+first use.
+
+```python
+drone.play_tune(drone.TUNE_OK)
+```
+
+### `play_sound(name, format='QBASIC')`
+
+Play a named tune from the library (case-insensitive), or a raw tune string if the name is
+unknown.
+
+```python
+drone.play_sound('victory')
+drone.play_sound('mario')
+```
+
+### `beep(count=1, pitch='O5C', gap=True)`
+
+Play `count` short beeps in one message.
+
+```python
+drone.beep(3)
+```
+
+### `list_sounds()`
+
+Return the sorted list of names accepted by `play_sound()`.
+
+Tune constants include `TUNE_BEEP`, `TUNE_OK`, `TUNE_ERROR`, `TUNE_NOTIFY`, `TUNE_ARMING`,
+`TUNE_VICTORY`, `TUNE_FAIL`, `TUNE_TAKEOFF`, `TUNE_LAND`, `TUNE_WARN`, `TUNE_COUNTDOWN`,
+`TUNE_STARTUP`, `TUNE_IMPERIAL_MARCH`, `TUNE_MARIO`, `TUNE_TETRIS`. See
+[Sound and Notifications](Sound‐and‐Notifications#tune-library) for the full table.
+
 ## Quirks and footguns
 
 | Quirk | Detail |
 |---|---|
-| `wait_position_stable` is defined **twice** in the file | The second definition (lines 534-586) overrides the first. Use `stable_secs=..., tolerance=..., timeout=...`. |
-| `safe_land` writes `MPC_LAND_SPEED=0.4` but **never restores it** | Next flight lands slowly until you reset it or reboot. |
+| `set_param` writes go through the vpe_fix gate | Params auto-revert on disarm / shutdown / `ttl_sec`. Use `persistent=True` to keep a value. No script writes `/mavros/mavros/set` directly. |
+| `MPC_LAND_SPEED` is owned by the gate, not `safe_land` | `safe_land` must not write it; the descent rate is set globally at boot. |
 | `navigate(auto_arm=True)` uses a 30 s client timeout | Arming + OFFBOARD switch can take ~9-15 s on cold boot. |
-| First `drone.*` call is slow | `_init()` discovers six services. Budget ~1 s. |
-| `set_param` always sends `PARAMETER_DOUBLE` | PX4 casts to int internally for integer params. Bool params should use `1`/`0`. |
+| First `drone.*` call is slow | `_init()` discovers services + subscriptions. Budget ~1 s. |
+| `play_tune` publisher is created lazily | First buzzer call adds a small delay while the `/mavros/play_tune` publisher is set up. |
 | `set_servo_speed` writes the **wheel** motor | Legacy naming. The actual servo is `set_servo_angle`. |
 | Module-level `should_land` is global | If your script imports `drone` twice (through two paths), they share state. Only `import drone` once. |
 
@@ -382,10 +535,11 @@ drone.safe_land(x=0, y=0)
 
 - [Motion Control](Motion‐Control) — practical recipes built on these functions.
 - [LED Strip](LED‐Strip), [GPIO and I2C](GPIO‐and‐I2C) — peripherals in depth.
+- [Sound and Notifications](Sound‐and‐Notifications) — the buzzer and the `notify_manager` state machine.
 - [Simple Offboard](Simple‐Offboard) — what `/navigate` and `/land` do server-side.
 - [PX4 Parameters](PX4‐Parameters) — for `set_param` targets.
 
-**Related**: [Motion Control](Motion‐Control) · [Code Examples](Code‐Examples) · [Simple Offboard](Simple‐Offboard) · [LED Strip](LED‐Strip) · [ArUco Markers](ArUco‐Markers)
+**Related**: [Motion Control](Motion‐Control) · [Code Examples](Code‐Examples) · [Simple Offboard](Simple‐Offboard) · [LED Strip](LED‐Strip) · [Sound and Notifications](Sound‐and‐Notifications) · [ArUco Markers](ArUco‐Markers)
 
 ---
 

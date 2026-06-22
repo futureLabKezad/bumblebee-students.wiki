@@ -101,6 +101,7 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 - [Drone Py API](Drone‐Py‐API)
 - [Motion Control](Motion‐Control)
 - [LED Strip](LED‐Strip)
+- [Sound and Notifications](Sound‐and‐Notifications)
 - [GPIO and I2C](GPIO‐and‐I2C)
 - [Camera](Camera)
 - [ArUco Markers](ArUco‐Markers)
