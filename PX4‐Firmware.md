@@ -24,6 +24,8 @@ The header of the on-board parameter export confirms all of the above:
 # Git Revision: 94cb201279000000
 ```
 
+> **Note:** this page is about the PX4 firmware on the flight controller. The Raspberry Pi's software ships separately as a ready-made SD card image — see [SD Card Image](SD‐Card‐Image).
+
 ## Why FMU-v6C
 
 The FMU-v6C reference design carries an STM32H743 (480 MHz Cortex-M7, 2 MB flash, 1 MB RAM), which is the minimum that comfortably runs PX4 v1.16 with EKF2 at 250 Hz **and** services the MAVLink 2 companion link without dropping messages. Older v4 / v5 boards run EKF2 slower and start dropping `LOCAL_POSITION_NED` packets when the companion stream is busy.

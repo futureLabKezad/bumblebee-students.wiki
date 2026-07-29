@@ -121,4 +121,4 @@ If you forget to enable safe interrupt, **do not press Ctrl+C while the drone is
 
 ---
 
-◀ **Previous**: [Glossary](Glossary) · **Up**: [Home](Home) · **Next**: [Hardware Overview](Hardware‐Overview) ▶
+◀ **Previous**: [Glossary](Glossary) · **Up**: [Home](Home) · **Next**: [Ground Control Station](Ground‐Control‐Station) ▶

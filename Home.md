@@ -28,6 +28,17 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 | Param snapshot | `bumblebee.params` |
 | Firmware binary | `px4_fmu-v6c_default.bin` (download from PX4 releases or build from source) |
 
+## Downloads
+
+Ready-made bundles for classroom setups:
+
+| What | Download | Size | Setup guide |
+|---|---|---|---|
+| Gazebo simulator for Windows (WSL2, pre-built image) | [futurelab-uae.technology](https://futurelab-uae.technology/s/fz3gBzbM4ENPH59) | ~3.7 GB | [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) |
+| Ground Control Station for Windows | [futurelab-uae.technology](https://futurelab-uae.technology/s/PNmQcA7yfLBAY3W) | ~291 MB | [Ground Control Station](Ground‐Control‐Station) |
+| Ground Control Station for macOS | [futurelab-uae.technology](https://futurelab-uae.technology/s/4gsYow9JBNACqcG) | ~201 MB | [Ground Control Station](Ground‐Control‐Station) |
+| Drone SD card image (`030726.img.gz`) | [futurelab-uae.technology](https://futurelab-uae.technology/s/wXSZisHxTZE6zHg) | ~3.4 GB | [SD Card Image](SD‐Card‐Image) |
+
 ## Wiki conventions
 
 This wiki uses placeholders for values that vary between lab setups:
@@ -73,6 +84,7 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 - [Quick Start](Quick‐Start)
 - [Glossary](Glossary)
 - [Safety](Safety)
+- [Ground Control Station](Ground‐Control‐Station)
 
 ### Hardware
 - [Hardware Overview](Hardware‐Overview)
@@ -89,6 +101,7 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 
 ### Raspberry Pi
 - [Raspberry Pi Overview](Raspberry‐Pi‐Overview)
+- [SD Card Image](SD‐Card‐Image)
 - [Wi-Fi Connection](Wi‐Fi‐Connection)
 - [SSH Access](SSH‐Access)
 - [System Self-Check](System‐Self‐Check)
@@ -109,6 +122,8 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 - [Code Examples](Code‐Examples)
 - [Visualization (rviz, rqt)](Visualization‐rviz‐rqt)
 - [Simulator](Simulator)
+- [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows))
+- [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS))
 
 ### Internals
 - [System Architecture](System‐Architecture)

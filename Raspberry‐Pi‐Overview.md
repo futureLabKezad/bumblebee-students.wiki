@@ -125,4 +125,4 @@ For deeper diagnostics see [System-Self-Check](System‐Self‐Check).
 
 ---
 
-◀ **Previous**: [RC Setup](RC‐Setup) · **Up**: [Home](Home) · **Next**: [Wi-Fi Connection](Wi‐Fi‐Connection) ▶
+◀ **Previous**: [RC Setup](RC‐Setup) · **Up**: [Home](Home) · **Next**: [SD Card Image](SD‐Card‐Image) ▶

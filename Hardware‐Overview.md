@@ -107,4 +107,4 @@ Total: ~55 seconds from battery connect to stack ready.
 
 ---
 
-◀ **Previous**: [Safety](Safety) · **Up**: [Home](Home) · **Next**: [Assembly](Assembly) ▶
+◀ **Previous**: [Ground Control Station](Ground‐Control‐Station) · **Up**: [Home](Home) · **Next**: [Assembly](Assembly) ▶

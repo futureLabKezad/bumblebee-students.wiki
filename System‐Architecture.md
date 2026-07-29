@@ -86,7 +86,7 @@ This split is deliberate. PX4 is a flight-critical autopilot; the gripper and wh
 
 A useful corollary: **a frozen I2C bus does not crash flight**. The opposite is also true — a PX4 fault does not freeze the gripper. The two domains are independent.
 
-> See [feedback_i2c_safety](../memory/feedback_i2c_safety.md) — never write to I2C from a flight timer or failsafe. A blocked bus requires a hardware reset, which is unacceptable mid-flight.
+> **Rule:** never write to I2C from a flight timer or failsafe. A blocked bus requires a hardware reset, which is unacceptable mid-flight.
 
 ## Sensor flow (parallel path)
 

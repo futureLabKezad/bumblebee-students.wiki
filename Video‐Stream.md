@@ -115,7 +115,7 @@ If `ros2 topic hz` shows 0 Hz but `ros2 topic list` includes the topic, no publi
 - [System-Services](System‐Services) — every systemd unit and its log
 - [Wi-Fi-Connection](Wi‐Fi‐Connection) — reach the drone from your workstation
 
-**Related**: [Camera](Camera) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [System Services](System‐Services) · [Visualization rviz rqt](Visualization‐rviz‐rqt)
+**Related**: [Camera](Camera) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [Ground Control Station](Ground‐Control‐Station) · [System Services](System‐Services) · [Visualization rviz rqt](Visualization‐rviz‐rqt)
 
 ---
 

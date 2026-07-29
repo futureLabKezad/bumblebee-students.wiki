@@ -145,8 +145,8 @@ If neither client nor AP mode brings the drone online, fall back to:
 
 Next: how to log in over SSH and deploy code → [SSH-Access](SSH‐Access).
 
-**Related**: [SSH Access](SSH‐Access) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [System Self Check](System‐Self‐Check) · [Troubleshooting](Troubleshooting)
+**Related**: [SSH Access](SSH‐Access) · [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · [Ground Control Station](Ground‐Control‐Station) · [System Self Check](System‐Self‐Check) · [Troubleshooting](Troubleshooting)
 
 ---
 
-◀ **Previous**: [Raspberry Pi Overview](Raspberry‐Pi‐Overview) · **Up**: [Home](Home) · **Next**: [SSH Access](SSH‐Access) ▶
+◀ **Previous**: [SD Card Image](SD‐Card‐Image) · **Up**: [Home](Home) · **Next**: [SSH Access](SSH‐Access) ▶

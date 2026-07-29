@@ -363,8 +363,8 @@ Canonical launch scripts live in:
 └── load_real_params.sh
 ```
 
-**Related**: [Simulator](Simulator) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples)
+**Related**: [Simulator](Simulator) · [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) · [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples)
 
 ---
 
-◀ **Previous**: [Simulator](Simulator) · **Up**: [Home](Home) · **Next**: [System Architecture](System‐Architecture) ▶
+◀ **Previous**: [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) · **Up**: [Home](Home) · **Next**: [System Architecture](System‐Architecture) ▶

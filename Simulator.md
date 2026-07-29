@@ -20,6 +20,11 @@ This is project policy — do **not** commit Gazebo worlds, drone meshes, or `PX
 
 Detailed setup, world files, and run instructions live in `bumblebee_sim/README.md`. This page is a pointer.
 
+Step-by-step installation guides with ready-made download bundles exist for both desktop platforms:
+
+- **Windows** — [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)): WSL2 + pre-built image, installs in minutes
+- **macOS** — [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS)): native install on Apple Silicon
+
 ## Targeting sim from your existing flight script
 
 The same [`drone.py`](Drone‐Py‐API) script that flies the real drone can fly a simulated one. What changes is **only**:
@@ -83,8 +88,8 @@ The sim folder's `README.md` covers Gazebo plugin paths, PX4 build issues, and t
 - [MAVROS Integration](MAVROS‐Integration) — UDP vs UART transport
 - [System Architecture](System‐Architecture) — how MAVROS, simple_offboard and PX4 fit together (identical in sim)
 
-**Related**: [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples) · [ROS 2 and Python](ROS‐2‐and‐Python) · [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS))
+**Related**: [Drone Py API](Drone‐Py‐API) · [Code Examples](Code‐Examples) · [ROS 2 and Python](ROS‐2‐and‐Python) · [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) · [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS))
 
 ---
 
-◀ **Previous**: [Visualization (rviz, rqt)](Visualization‐rviz‐rqt) · **Up**: [Home](Home) · **Next**: [Gazebo Setup (macOS)](Bumblebee‐Gazeba‐Setup‐(macOS)) ▶
+◀ **Previous**: [Visualization (rviz, rqt)](Visualization‐rviz‐rqt) · **Up**: [Home](Home) · **Next**: [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) ▶
