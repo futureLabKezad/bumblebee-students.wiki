@@ -30,7 +30,7 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 
 ## Downloads
 
-Ready-made bundles for classroom setups:
+Ready-made bundles for classroom setups. Current release: **[v1.0.0](Release‐v1.0.0)** (SHA-256 checksums on the release page).
 
 | What | Download | Size | Setup guide |
 |---|---|---|---|
@@ -135,6 +135,7 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 - [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 ### Additional
+- [Releases](Release‐v1.0.0)
 - [Logs](Logs)
 - [Known Issues](Known‐Issues)
 - [Troubleshooting](Troubleshooting)
