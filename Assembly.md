@@ -46,7 +46,7 @@ Identical procedure to C1, but use **CAM1** on the RPi 5 (the connector further 
 
 ## C3 - UART to FCU
 
-The FCU's `TELEM2` port speaks MAVLink at 115200 baud. We connect it to the RPi 5's hardware UART:
+The FCU's `TELEM2` port speaks MAVLink at the baud set in PX4 (typical setting 921600). Since 1.0.1 the drone detects that baud automatically at every start (`fcu_detect.py`, a read-only probe), so nothing has to be changed on the Raspberry Pi side; before 1.0.1 MAVROS was fixed at 115200. We connect it to the RPi 5's hardware UART:
 
 | FCU TELEM2 | Wire colour (typical) | RPi 5 GPIO pin |
 |---|---|---|

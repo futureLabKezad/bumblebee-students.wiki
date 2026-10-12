@@ -1,6 +1,6 @@
 # System Architecture
 
-This chapter is the big-picture map of the Bumblebee software stack on the Raspberry Pi 5 that lives at `<drone-ip>`. Everything is ROS 2 Jazzy, MAVROS 2.14.0, and a PX4 autopilot. Use this page as the index for the rest of the [Internals](Home) section.
+This chapter is the big-picture map of the Bumblebee software stack on the Raspberry Pi 5 that lives at `<drone-ip>` (or `bumblebee-xxxx.local`). Everything is ROS 2 Jazzy, MAVROS 2.14.0, and a PX4 autopilot, on Ubuntu 24.04 — SD image 1.0.1 ([release v1.0.1](https://github.com/futureLabKezad/bumblebee-students/releases/tag/v1.0.1)). Use this page as the index for the rest of the [Internals](Home) section.
 
 Related deep dives:
 - [Launch-Pipeline](Launch‐Pipeline) — every node started by `bumblebee.launch.py`
@@ -24,7 +24,7 @@ The stack is intentionally layered. Each layer has one job and one set of constr
 | **1. User script** | `examples/*.py`, classroom uploads | Python | seconds (just re-run) | students, instructors |
 | **2. drone.py** | `~/ros2_ws/src/bumblebee/examples/drone.py` | Python | seconds (no rebuild) | platform maintainers |
 | **3. simple_offboard** | `~/ros2_ws/src/bumblebee/src/cpp/simple_offboard.cpp` | C++ | ~10 min build on RPi 5 | platform maintainers |
-| **4. MAVROS** | apt package `ros-jazzy-mavros 2.14.0-1noble.20260125` | C++ | systemd restart | configured via `mavros_params.yaml` only |
+| **4. MAVROS** | apt package `ros-jazzy-mavros 2.14.0-1noble.20260125` | C++ | systemd restart | configured via `mavros_params.yaml` only (the UART baud is auto-detected at start) |
 | **5. PX4** | FCU firmware (separate flash) | C/C++ | reflash via QGroundControl | rarely touched |
 
 Important property: **a change in layer N can only affect layers ≥ N**. A student writing a flight script in layer 1 cannot break MAVROS in layer 4 — the worst they can do is hit a service-call timeout. This is the whole reason a C++ flight core sits between Python and MAVROS.
@@ -82,7 +82,7 @@ There is also a `wheel_init` one-shot in the launch file that sends `set_servo_s
 <img width="1679" height="937" alt="Image Jun 1, 2026 at 11_53_03 AM" src="https://github.com/user-attachments/assets/c66ad8d3-ca3b-4e6b-b1fc-2c335fa9514d" />
 
 
-This split is deliberate. PX4 is a flight-critical autopilot; the gripper and wheel are payload, and have no business causing MAVLink congestion or contending for the same bus. RC channels 7 and 9 are also routed *via* MAVROS for manual override (`servo_rc.py`, `wheel_rc.py`), but the actuator endpoint is always the ATtiny on I2C.
+This split is deliberate. PX4 is a flight-critical autopilot; the gripper and wheel are payload, and have no business causing MAVLink congestion or contending for the same bus. RC channels 7 and 9 are also routed *via* MAVROS for manual override (`servo_rc.py`, `wheel_rc.py`), but the actuator endpoint is always the ATtiny on I2C. Since 1.0.1 "no RC signal" (0 µs, or outside 800–2200 µs) means **stop** for the wheel and **leave the servo alone**; the wheel also stops if no RC frame arrives for 1 s. (Before, RC off read as "knob fully reversed" — wheel full reverse.)
 
 A useful corollary: **a frozen I2C bus does not crash flight**. The opposite is also true — a PX4 fault does not freeze the gripper. The two domains are independent.
 
@@ -106,6 +106,21 @@ main_camera (10 Hz RGB after camera_fix)
 
 The key consequence: **the same pose that simple_offboard reads from `/mavros/mavros/pose` is already fused with vision**. The flight core does not see the ArUco pipeline directly; it sees PX4's best estimate, post-EKF2.
 
+## Around the stack: identity, networking, supervision (since 1.0.1)
+
+The ROS stack above is the same on every drone. Around it, a few system services make one SD image work on any number of drones — see [System-Services](System‐Services) for each unit:
+
+| Concern | How |
+|---|---|
+| One image for every drone | First boot grows the root partition and generates the drone's own SSH host keys and machine-id. |
+| Name | From the wlan0 MAC: hostname `bumblebee-xxxx`, shown as `Bumblebee-XXXX`, reachable as `bumblebee-xxxx.local`; custom name in `/home/lb/drone_name` (`set_identity.sh`). |
+| Discovery | Bonjour `_bumblebee._tcp` with TXT `name`, `id`, `ros_domain`, `rosbridge=9090`, `mjpeg=8080`, `metrics=8888`, `api=8765` — the GCS app lists drones by it. |
+| Wi-Fi | No known network in range → hotspot `Bumblebee-XXXX` (password `12345678`, drone at `10.42.0.1`) within seconds; the GCS "Add drone" button sends the home Wi-Fi over it (`wifi_manager.py`, `wifi_watchdog.sh`). |
+| Several drones on one Wi-Fi | Each drone has its own `ROS_DOMAIN_ID` (1–101, from the MAC; moves to a free one on a clash), so drones never see each other's topics or services. A laptop must `export ROS_DOMAIN_ID=<n>` of its drone — see [Visualization-rviz-rqt](Visualization‐rviz‐rqt). |
+| DDS | Fast DDS over UDP only (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`) with 4–8 MB socket buffers: the default shared-memory transport made the nodes stop exchanging data 1–2 minutes after start (Fast-DDS #6569). |
+| Flight-controller link | `/dev/ttyAMA0`; baud detected at every start by a read-only probe (`fcu_detect.py`). |
+| Supervision | `start_bumblebee.sh` waits up to 20 s for the first NTP sync; `bumblebee-clock-jump.timer` and `bumblebee-ros-watchdog` restart the ROS services when the clock jumps or data stops — the flight stack **only when PX4's own heartbeat says disarmed**. |
+
 ## Why we did *not* use Clover/COEX as-is
 
 The natural question is: Copter Express ships an entire educational drone stack called `clover` for ROS 1 Noetic. Why not just install that?
@@ -125,14 +140,18 @@ What we kept from Clover: the *interface* of `simple_offboard` (the service defi
 
 | Concern | Entry point |
 |---|---|
-| Boot | `systemctl start bumblebee` → `start_bumblebee.sh` → `ros2 launch bumblebee bumblebee.launch.py` |
+| Boot | `systemctl start bumblebee` → `start_bumblebee.sh` (NTP wait, FCU baud detection, ROS domain) → `ros2 launch bumblebee bumblebee.launch.py` |
 | Restart whole stack | `sudo systemctl restart bumblebee` |
 | Tail logs | `tail -F /tmp/bumblebee.log` |
 | MJPEG video | `http://<drone-ip>:8080/stream?topic=/main_camera/image_raw` |
 | rosbridge | `ws://<drone-ip>:9090` |
 | GCS / QGroundControl | TCP `<drone-ip>:5760` |
 | System metrics | `http://<drone-ip>:8888/` |
-| SSH | `ssh lb@<drone-ip>` (password `lb`) |
+| Wi-Fi / LED / sound API (GCS app) | `http://<drone-ip>:8765/api/...` |
+| SSH | `ssh lb@<drone-ip>` or `ssh lb@bumblebee-xxxx.local` (password `lb`) |
+| This drone's ROS domain | `cat /etc/bumblebee/ros.env` on the drone |
+| Health report | `drone/tools/check_drone.sh` (copy to the drone, run as `lb`; read-only) |
+| Update without reflashing | `drone/tools/make_bundle.sh` → `bumblebee-update.tgz`; on the drone: `tar -xzf bumblebee-update.tgz && bash bb-update/install_on_drone.sh`, then reboot |
 
 For the full node inventory and topic table, jump to [ROS-2-Graph](ROS‐2‐Graph).
 

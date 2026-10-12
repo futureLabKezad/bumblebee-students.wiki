@@ -24,13 +24,13 @@ Pair this with the rest of the wiki — every question references a page you can
 
 *(See [Known-Issues.md](Known‐Issues) #2.)*
 
-**Q3.** At what baud rate does MAVROS talk to PX4 on this drone?
-- A) 57600
-- B) 115200
-- C) 460800
-- D) 921600
+**Q3.** Since image 1.0.1, how does the drone choose the baud rate MAVROS uses to talk to PX4?
+- A) It is always fixed at 115200 in the launch file
+- B) `fcu_detect.py` listens on the UART at every start, picks the rate where CRC-valid MAVLink frames arrive, and remembers it
+- C) The Bumblebee GCS app sends it to the drone
+- D) It is always 57600
 
-*(See [Known-Issues.md](Known‐Issues) #2.)*
+Before 1.0.1 it was fixed at 115200; the typical PX4 setting is 921600. *(See [Raspberry-Pi-Overview.md](Raspberry‐Pi‐Overview#serial-ports).)*
 
 **Q4.** Which video device is the **downward-facing** main camera?
 - A) `/dev/video0`
@@ -171,7 +171,7 @@ PX4 in OFFBOARD requires a setpoint at least every 0.5 s, so 50 Hz gives margin.
 **Q20.** A `VER: autopilot version service timeout` warning in `/tmp/bumblebee.log` means:
 - A) PX4 has crashed; restart the FCU
 - B) The UART cable is broken
-- C) Harmless — at baud 115200 PX4 can't reply inside the MAVROS window
+- C) Harmless — PX4 can't reply inside the MAVROS window (seen at 115200 baud); MAVROS falls back to default capabilities
 - D) MAVROS is misconfigured
 
 *(See [Known-Issues.md](Known‐Issues) #8.)*

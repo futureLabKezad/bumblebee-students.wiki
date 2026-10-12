@@ -1,5 +1,7 @@
 # Release v1.0.0 — 2026-07-29
 
+> **Superseded by [Release v1.0.1](Release‐v1.0.1)** — drone SD image 1.0.1 (one image for every drone, several drones on one Wi-Fi) and Bumblebee GCS 1.1.0. The V1.0.0-beta builds below stay available for rollback; the Gazebo simulator for Windows below is still the current one.
+
 First official release of the Bumblebee drone programming learning platform. Git tag: [`v1.0.0`](https://github.com/futureLabKezad/bumblebee-students/releases/tag/v1.0.0) · License: **Apache License 2.0**
 
 ## Summary

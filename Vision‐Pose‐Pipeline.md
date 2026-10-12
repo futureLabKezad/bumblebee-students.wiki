@@ -2,7 +2,7 @@
 
 This chapter follows a single byte of position data from a pixel in the downward camera all the way into the PX4 EKF2. Understanding this path is the prerequisite for debugging "the drone jumped when I switched to OFFBOARD" or "vpe is publishing but PX4 doesn't see it".
 
-> **About the gate.** The flash default for `EKF2_EV_CTRL` on this drone is `15` (vision fusion enabled — see [PX4 Params Backup](PX4‐Params‐Backup)). The job of the `vpe_fix.py` gate is to flip `EKF2_EV_CTRL` to `0` while the drone is armed in a non-OFFBOARD mode (so manual RC flight is not fought by the vision estimator) and back to `15` when entering OFFBOARD or while disarmed. This is the **single most important runtime parameter change** Bumblebee performs.
+> **About the gate.** The flash default for `EKF2_EV_CTRL` on this drone is `15` (vision fusion enabled — see [PX4 Params Backup](PX4‐Params‐Backup)). On the current stack (V1.0.0-beta and 1.0.1) `vpe_fix.py` does **not** change it: it gates vision by publishing `/mavros/mavros/pose_cov` or withholding it (when armed, only in OFFBOARD with fresh markers), and it refuses any request to set `EKF2_EV_CTRL = 0` while armed. Older versions flipped `EKF2_EV_CTRL` between `0` and `15`; the `EKF2_EV_CTRL` parts of the gate description and code excerpts below describe that older version. Also, `aruco_detect` only processes camera frames while the drone is armed or in OFFBOARD (`gate_by_flight_state`), so on the ground there is no vision pose to publish.
 
 The pipeline:
 

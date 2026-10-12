@@ -81,7 +81,7 @@ Path on the drone:
 
 `rot_z = π/2 ≈ 1.5708` means the marker stands upright on a wall whose normal points along the positive X axis. For a marker lying flat on the floor face-up, set all three rotations to `0`.
 
-### Default 7-marker map (drone .3)
+### Default 7-marker map (lab reference drone)
 
 The drone ships with this layout — two vertical columns 1 m apart, with rows at Y = 0, 0.7, 1.4, 2.1 m:
 
@@ -104,7 +104,7 @@ The drone ships with this layout — two vertical columns 1 m apart, with rows a
 
 All markers are upright on a wall (`rot_z = π/2`).
 
-**Do not change this map without explicit user consent** — it is the canonical reference for drone .3 and several flight scripts depend on it.
+**Do not change this map without explicit user consent** — it is the canonical reference for the lab's reference drone (called "drone .3" after its IP address before 1.0.1; drones are now named `bumblebee-xxxx` from their MAC) and several flight scripts depend on it.
 
 ## Designing your own map — step by step
 
@@ -186,7 +186,7 @@ ros2 run tf2_ros tf2_echo aruco_map marker_0
 
 ## VPE gate logic — `vpe_fix.py`
 
-`~/ros2_ws/src/bumblebee/src/python/vpe_fix.py` (~167 lines) bridges sparse ArUco detections to the steady stream PX4 EKF2 wants. It also manages PX4's `EKF2_EV_CTRL` parameter so that vision fusion only happens at safe times.
+`~/ros2_ws/src/bumblebee/src/python/vpe_fix.py` bridges sparse ArUco detections to the steady stream PX4 EKF2 wants. Older versions also switched PX4's `EKF2_EV_CTRL`; the current one (V1.0.0-beta, 1.0.1) leaves it at its flash value (`15`) and gates vision only by publishing or withholding the pose — the `EKF2_EV_CTRL` column below describes the older behaviour.
 
 ### Republish at 30 Hz
 
@@ -263,7 +263,7 @@ The very loose Z covariance is intentional: ArUco range estimates suffer from th
 |---|---|---|
 | "No markers detected" — drone reports its position as 0,0,0 forever | `ros2 topic echo /aruco_detect/markers -n 1` returns an empty `MarkerArray` | Marker is in view but unreadable (too small, blurred, glare, dim light). Move the drone closer; add lighting; verify the printed marker is from `DICT_4X4_100`. |
 | "No markers detected" — topic itself is silent | `ros2 node list \| grep aruco` returns nothing | `aruco_detect.py` is dead. Check `/tmp/bumblebee.log` for stack traces — often `cv_bridge` mismatch or missing `cv2.aruco`. Restart `bumblebee` service. |
-| Markers detected, but the drone doesn't position itself | `EKF2_EV_CTRL` is `0` in QGC, or `/mavros/mavros/pose_cov` is silent | Check that the drone is either disarmed or in OFFBOARD — `vpe_fix` only publishes then. `ros2 topic hz /mavros/mavros/pose_cov` should be ~30 Hz when armed-OFFBOARD or disarmed. |
+| Markers detected, but the drone doesn't position itself | `EKF2_EV_CTRL` is `0` in QGC, or `/mavros/mavros/pose_cov` is silent | Check that the drone is either disarmed or in OFFBOARD — `vpe_fix` only publishes then. `ros2 topic hz /mavros/mavros/pose_cov` should be ~30 Hz when armed in OFFBOARD with markers in view (on the ground it is silent: `aruco_detect` only processes frames while armed or in OFFBOARD). |
 | Position drifts away from the true location | Either marker sizes in `map.txt` are off, or rotations are wrong | Re-measure the **black square** (not including the white border). Verify with `ros2 run tf2_ros tf2_echo aruco_map marker_<id>` — does it match what you put in `map.txt`? |
 | Marker ID detected but the drone position jumps to the wrong place | A rotation field in `map.txt` is wrong — typically `rot_z` is `0` when the marker is on a wall, or vice versa | Compare `tf2_echo aruco_map marker_<id>` against the physical marker orientation. Floor-flat = all rots 0; wall facing +X = `rot_z = π/2`. |
 | Z (altitude) is wildly off | The lens is uncalibrated — pose Z carries 5–10 % range error | This is expected. EKF2 uses baro for altitude (`POS_Z_VARIANCE = 4 m²`). For better Z, see [Sensor Calibration](Sensor‐Calibration). |

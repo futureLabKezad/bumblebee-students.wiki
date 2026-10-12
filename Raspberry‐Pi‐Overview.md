@@ -10,7 +10,7 @@ The Bumblebee drone is built around a **Raspberry Pi 5 Model B Rev 1.1** running
 | OS | Ubuntu 24.04.4 LTS (Noble Numbat) | `cat /etc/os-release` |
 | Kernel | `6.8.0-1051-raspi` | `uname -a` |
 | Architecture | `aarch64` | `uname -m` |
-| Hostname | `lb` | `hostname` |
+| Hostname | `bumblebee-xxxx` (last 4 hex digits of the `wlan0` MAC, e.g. `bumblebee-20ec`; reachable as `bumblebee-xxxx.local`), or the custom name in `/home/lb/drone_name`. Before 1.0.1 the hostname was `lb`. | `hostname` |
 | ROS distro | Jazzy Jalisco | `printenv ROS_DISTRO` |
 
 ```bash
@@ -18,7 +18,7 @@ $ cat /proc/device-tree/model
 Raspberry Pi 5 Model B Rev 1.1
 
 $ uname -a
-Linux lb 6.8.0-1051-raspi #55-Ubuntu SMP PREEMPT_DYNAMIC aarch64 GNU/Linux
+Linux bumblebee-20ec 6.8.0-1051-raspi #55-Ubuntu SMP PREEMPT_DYNAMIC aarch64 GNU/Linux
 ```
 
 ## Resources
@@ -27,7 +27,7 @@ Linux lb 6.8.0-1051-raspi #55-Ubuntu SMP PREEMPT_DYNAMIC aarch64 GNU/Linux
 |---|---|---|
 | CPU | 4-core ARM Cortex-A76 @ 2.4 GHz | `lscpu` |
 | RAM | 16 GB (≈15 Gi usable), swap 0 B | `free -h` |
-| SD card | `/dev/mmcblk0p2`, ~117 GB rootfs, ~6 % used | `df -h /` |
+| SD card | `/dev/mmcblk0p2`; the root partition is grown to fill the card on first boot (any card ≥ 16 GB; ~117 GB on a 128 GB card) | `df -h /` |
 | Throttling | `throttled=0x0` (no undervoltage, no thermal) | `vcgencmd get_throttled` |
 | Temperature | typical 45–60 °C in flight | `vcgencmd measure_temp` |
 
@@ -76,7 +76,7 @@ Both `v4l2_camera_node` instances in `bumblebee.launch.py` reference the symlink
 
 | Device | Use |
 |---|---|
-| `/dev/ttyAMA0` | UART to PX4 FCU (MAVROS, **115200 baud**) |
+| `/dev/ttyAMA0` | UART to PX4 FCU (MAVROS). The baud is **auto-detected at every start** by `fcu_detect.py` and remembered in `/home/lb/.bumblebee/fcu_url` (typical PX4 setting 921600; 115200 in `mavros_params.yaml` is only the fallback). Before 1.0.1 it was fixed at 115200. |
 | `/dev/ttyAMA10` | Reserved — not used by the stack |
 | `/dev/ttyUSB*` | Not present (no FTDI adapters) |
 
@@ -90,7 +90,7 @@ The drone has a single ATtiny coprocessor at I2C-1 address `0x30`, driving the R
 |---|---|
 | Bus | `/dev/i2c-1` |
 | Slave address | `0x30` |
-| Driven by | `led-default.service`, `servo_rc`, `wheel_rc` |
+| Driven by | `notify-manager.service` (LEDs), `servo_rc`, `wheel_rc` |
 
 The ATtiny is known to **wedge its I2C state machine across reboots**. The oneshot unit `i2c-recover.service` runs *before* `bumblebee.service` and wiggles SCL/SDA over GPIO to unstick the bus. See [System-Services](System‐Services#i2c-recoverservice).
 
@@ -100,11 +100,11 @@ Plain `i2cdetect -y 1` as user `lb` will fail without sudo — that is by design
 
 | Interface | Typical state | Note |
 |---|---|---|
-| `wlan0` | UP, `<drone-ip>/28` | Broadcom on-board; joins whatever Wi-Fi the drone is configured for (lab default: iPhone hotspot) |
+| `wlan0` | UP, `<drone-ip>` from your router, or `10.42.0.1` in hotspot mode | Broadcom on-board; joins a known Wi-Fi, or raises its own hotspot `Bumblebee-XXXX` when none is in range |
 | `eth0` | NO-CARRIER | Comes up if a cable is plugged in |
 | `lo` | UP, `127.0.0.1/8` | Loopback |
 
-The Wi-Fi side has two operating modes (client + fallback AP) — full reference in [Wi-Fi-Connection](Wi‐Fi‐Connection).
+The Wi-Fi side has two operating modes (client + fallback hotspot `Bumblebee-XXXX`, password `12345678`, drone at `10.42.0.1`) — full reference in [Wi-Fi-Connection](Wi‐Fi‐Connection).
 
 ## Common One-Liners
 

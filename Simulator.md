@@ -31,7 +31,7 @@ The same [`drone.py`](Drone‐Py‐API) script that flies the real drone can fly
 
 | Setting | Real drone (`<drone-ip>`) | Simulator (localhost) |
 |---|---|---|
-| MAVROS `fcu_url` | `serial:///dev/ttyAMA0:115200` | `udp://:14540@127.0.0.1:14557` |
+| MAVROS `fcu_url` | `/dev/ttyAMA0:<baud>` — baud auto-detected at every start by `fcu_detect.py` (typically 921600; `mavros_params.yaml` default and pre-1.0.1 fixed value: 115200) | `udp://:14540@127.0.0.1:14557` |
 | Launch arg | (default) | `ros2 launch bumblebee bumblebee.launch.py simulator:=true` |
 | Cameras | Real CSI cameras | Gazebo virtual camera (already publishes to `/main_camera/image_raw`) |
 | ArUco map | `map.txt` on disk | Same `map.txt` — markers are placed inside the Gazebo world to match |

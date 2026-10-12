@@ -153,6 +153,8 @@ You will run these constantly while debugging. Source ROS 2 first:
 source /opt/ros/jazzy/setup.bash
 ```
 
+Over SSH on the drone the drone's own `ROS_DOMAIN_ID` is already set for you. On a laptop on the same Wi-Fi, also run `export ROS_DOMAIN_ID=<n>` with that drone's number: since 1.0.1 every drone has its own domain (1..101), found in `/etc/bumblebee/ros.env` on the drone, in the Bonjour TXT record `ros_domain`, and in the report of `drone/tools/check_drone.sh` (run on the drone). Without it the laptop sees none of the drone's topics. See [Visualization (rviz, rqt)](Visualization‐rviz‐rqt).
+
 | Command | Purpose |
 |---|---|
 | `ros2 node list` | All currently running nodes. |

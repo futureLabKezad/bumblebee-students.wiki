@@ -41,8 +41,8 @@ Calls the `/get_telemetry` service. Returns a `GetTelemetry.Response` object wit
 | `vx`, `vy`, `vz` | float | Velocity in `frame_id`. |
 | `pitch`, `roll`, `yaw` | float | Radians. |
 | `pitch_rate`, `roll_rate`, `yaw_rate` | float | rad/s. |
-| `voltage` | float | Battery pack voltage. |
-| `cell_voltage` | float | Per-cell estimate. |
+| `voltage` | float | Battery pack voltage. On the stock drone PX4 battery measurement is off (`BAT1_SOURCE = -1`), so this is no real reading — see [Power Setup](Power‐Setup#battery-measurement-is-off). |
+| `cell_voltage` | float | Per-cell estimate (same caveat as `voltage`). |
 | `armed` | bool | From `/mavros/state`. |
 | `connected` | bool | MAVROS ↔ PX4 link. |
 | `mode` | str | `OFFBOARD`, `AUTO.LAND`, `STABILIZED`, ... |

@@ -10,6 +10,15 @@ bumblebee.params
 
 > Recommended: also commit a copy under `~/bumblebee/params/bumblebee.params` so it travels with the rest of the lab inventory.
 
+The repository ships two snapshots, loadable in QGroundControl, in `PX4_parameters/`:
+
+| File | Header | Notes |
+|---|---|---|
+| `px4_v0_0_1.params` | PX4 Pro 1.17.0 alpha | First snapshot. |
+| `px4_v0_0_2.params` | PX4 Pro 1.16.1, Git `94cb201279000000` | **Current** snapshot. |
+
+Both keep PX4 battery measurement **off** (`BAT1_SOURCE = -1`), and they differ in the companion-link baud `SER_TEL1_BAUD` (921600 in `px4_v0_0_1`, 115200 in `px4_v0_0_2`). Since 1.0.1 the drone detects that baud by itself at every start, so either works — see [MAVLink primary stream](#mavlink-primary-stream).
+
 ## File format
 
 QGroundControl writes parameters as a tab-separated text file:
@@ -41,7 +50,7 @@ The file is **plain text** — diff it with `diff`, search with `grep`, edit wit
 
 ## Exporting a fresh backup
 
-In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
+In QGroundControl, connect to the drone (USB, or `tcp://<drone-ip>:5760` — `tcp://10.42.0.1:5760` on the drone's own hotspot), then:
 
 1. *Vehicle Setup → Parameters*.
 2. *Tools (top-right) → Save to File*.
@@ -68,6 +77,7 @@ In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
 
 | Parameter | Value | Meaning |
 |---|---|---|
+| `BAT1_SOURCE` | `-1` (both repo snapshots) | **Battery measurement disabled.** PX4 does not read the pack voltage, so no real battery reading reaches the companion — the GCS shows "—" and the thresholds below never fire. See [Power Setup](Power‐Setup#battery-measurement-is-off). |
 | `BAT1_N_CELLS` | `6` | Six cells in series — 6S LiPo. |
 | `BAT1_V_CHARGED` | `4.20` | Per-cell fully-charged voltage. |
 | `BAT1_V_EMPTY` | `3.60` | Per-cell empty voltage. |
@@ -89,7 +99,7 @@ In QGroundControl, connect to the drone (USB or `tcp://<drone-ip>:5760`), then:
 | `EKF2_EV_POS_X / Y / Z` | `0.00 / 0.00 / 0.00` | Vision sensor offset wrt body. |
 | `EKF2_EV_QMIN` | `0` | Minimum vision quality required. |
 
-`vpe_fix.py` toggles **only `EKF2_EV_CTRL`** between `15` (vision ON) and `0` (vision OFF) — every other EKF2_EV value lives in flash and never changes. See [Vision Pose Pipeline](Vision‐Pose‐Pipeline).
+All EKF2_EV values, `EKF2_EV_CTRL` included, live in flash and are not changed by the stack. `vpe_fix.py` gates vision by publishing or withholding `/mavros/mavros/pose_cov`, and refuses `EKF2_EV_CTRL = 0` while armed (older stacks toggled `EKF2_EV_CTRL` between `15` and `0` instead). See [Vision Pose Pipeline](Vision‐Pose‐Pipeline).
 
 ### EKF2 — GPS (disabled)
 
@@ -127,6 +137,7 @@ The CH7 (wheel) and CH9 (servo) channels are not in this PX4 list because they a
 | `MAV_0_RATE` | `1200` B/s | Average bandwidth budget for stream-throttling. |
 | `MAV_0_FORWARD` | `1` | Forward MAVLink between TELEM1 and other endpoints (USB / TELEM2). |
 | `MAV_0_RADIO_CTL` | `1` | Honor SiK radio flow-control if present. |
+| `SER_TEL1_BAUD` | `115200` in `px4_v0_0_2`, `921600` in `px4_v0_0_1` | TELEM1 baud. Since 1.0.1 the drone finds it at every start (`fcu_detect.py`, read-only probe for CRC-valid MAVLink, remembered in `/home/lb/.bumblebee/fcu_url`); if the flight controller is silent it uses the last rate that worked, else the `115200` in `mavros_params.yaml`. Before 1.0.1 the companion was fixed at 115200. |
 
 ### Airframe / system
 
@@ -138,9 +149,11 @@ The CH7 (wheel) and CH9 (servo) channels are not in this PX4 list because they a
 
 ## Flash vs. runtime drift
 
-`set_params.py` overrides a handful of these values **at every boot** so the indoor mission profile is consistent regardless of what flash currently has. The differences worth knowing:
+On the current stack (V1.0.0-beta and 1.0.1) there are **no boot-time overrides**: `set_params.py` is a read-only diagnostic, so what PX4 flash holds is what flies. The only runtime changes are the ones a flight script asks for with `drone.set_param` / `drone.apply_flight_profile`, and the `vpe_fix` gate puts those back on disarm (see [PX4 Parameters](PX4‐Parameters)). The current snapshot `px4_v0_0_2.params` already contains the former override values (`MPC_XY_P = 0.95`, `MPC_XY_CRUISE = 5.0`, `MPC_XY_VEL_P_ACC = 1.8`, `COM_DISARM_PRFLT = 30`, `COM_PREARM_MODE = 0`; `MPC_LAND_SPEED = 0.4`).
 
-| Parameter | Flash (`bumblebee.params`) | Runtime (`set_params.py`) | Reason |
+Older stack versions overrode a handful of values at every boot; kept for reference:
+
+| Parameter | Flash (`bumblebee.params`) | Runtime (old `set_params.py`) | Reason |
 |---|---|---|---|
 | `MPC_XY_P` | `0.5` | `0.95` | Tighter position hold indoors. |
 | `MPC_XY_CRUISE` | `1.0` m/s | `5.0` m/s | Faster waypoint-to-waypoint hops. |
@@ -150,7 +163,7 @@ The CH7 (wheel) and CH9 (servo) channels are not in this PX4 list because they a
 | `COM_PREARM_MODE` | flash default | `0` | Skip preflight RC health check. |
 | `MAVLink rates` (cmd 511) | not streamed | msg 32 @ 50 Hz, msg 105 @ 50 Hz, msg 33 @ 1 Hz | PX4 needs an explicit `SET_MESSAGE_INTERVAL`. |
 
-A reboot of just the companion (`sudo systemctl restart bumblebee`) re-applies these overrides 25 s after MAVROS comes up. A reboot of just the FCU leaves the runtime overrides in place until `set_params.py` runs again.
+With those old versions, a restart of the companion stack (`sudo systemctl restart bumblebee`) re-applied the overrides 25 s after MAVROS came up; a reboot of just the FCU did not re-run `set_params.py`. Today neither changes any parameter.
 
 ## Diffing two backups
 
@@ -168,14 +181,15 @@ Lines that appear in both files but with different values flag tuning changes yo
 |---|---|---|
 | `Tools → Load from File` skips some lines | Type mismatch (loading INT into FLOAT-typed param). | Edit the offending lines — fix the `Type` column. |
 | Backup file is empty | QGC was not actually connected to the FCU when you saved. | Verify "MAVLink Connected" indicator first, then save again. |
-| `EKF2_EV_CTRL` reverts to `0` after restore | `vpe_fix.py` gate closed (drone armed in non-OFFBOARD). | Expected — see [Vision Pose Pipeline](Vision‐Pose‐Pipeline). |
+| `EKF2_EV_CTRL` reverts to `0` after restore | Not the stack — `vpe_fix.py` no longer writes `EKF2_EV_CTRL` (it refuses `0` while armed). On older stacks this was the vision gate closing. | Check the file you loaded; the maintainer sets it in QGC (`15` in `px4_v0_0_2.params`); see [Vision Pose Pipeline](Vision‐Pose‐Pipeline). |
+| Battery shows "—" in the GCS after a restore | `BAT1_SOURCE = -1` — battery measurement is off in both repo snapshots. | Expected; see [Power Setup](Power‐Setup#battery-measurement-is-off). |
 | Some calibration values don't restore | Sensor IDs (`CAL_ACC0_ID`) refer to a different IMU after a hardware swap. | Recalibrate via QGC; sensor IDs are tied to the physical chip. |
 
 ## See also
 
 - [PX4 Firmware](PX4‐Firmware) — flashing the FMU-v6C `.bin`.
-- [PX4 Parameters](PX4‐Parameters) — what `set_params.py` overrides at boot.
-- [Vision Pose Pipeline](Vision‐Pose‐Pipeline) — the only param that flips at runtime.
+- [PX4 Parameters](PX4‐Parameters) — how parameters are written today (`vpe_fix` gate); `set_params.py` is read-only.
+- [Vision Pose Pipeline](Vision‐Pose‐Pipeline) — how vision is gated at runtime.
 - [Sensor Calibration](Sensor‐Calibration) — IMU / mag / accel calibration values.
 
 **Related**: [PX4 Parameters](PX4‐Parameters) · [PX4 Firmware](PX4‐Firmware) · [RC Setup](RC‐Setup) · [Operating Modes](Operating‐Modes)

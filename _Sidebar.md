@@ -56,7 +56,8 @@
 - [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 **Reference**
-- [Releases](Release‐v1.0.0)
+- [Release v1.0.1 (current)](Release‐v1.0.1)
+- [Release v1.0.0](Release‐v1.0.0)
 - [Logs](Logs)
 - [Known Issues](Known‐Issues)
 - [Troubleshooting](Troubleshooting)

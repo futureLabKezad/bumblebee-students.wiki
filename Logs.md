@@ -1,6 +1,6 @@
 # Logs
 
-Every log surface on the Bumblebee drone and how to read it. The drone runs **ROS 2 Jazzy on a Raspberry Pi 5** at `<drone-ip>`.
+Every log surface on the Bumblebee drone and how to read it. The drone runs **ROS 2 Jazzy on a Raspberry Pi 5** at `<drone-ip>` (or `bumblebee-xxxx.local`). This page describes SD image 1.0.1; `cat /etc/bumblebee_version` on the drone shows which release image it runs.
 
 This page is the first stop when something doesn't work. Pair it with [Troubleshooting](Troubleshooting) for actionable flows and [Known Issues](Known‐Issues) for things that look broken but are not.
 
@@ -15,7 +15,12 @@ This page is the first stop when something doesn't work. Pair it with [Troublesh
 | ROS rosout topic | `ros2 topic echo /rosout` | `get_logger()` output, structured by node |
 | PX4 flight log | QGroundControl → Log Download (over `tcp://<drone-ip>:5760`) | autopilot internals, EKF2, arming checks |
 | Kernel log | `dmesg \| tail -100` | USB / camera / I2C driver issues |
-| sys_metrics | `curl http://<drone-ip>:8888/` | CPU, temperature, throttle status, RAM |
+| sys_metrics | `curl http://<drone-ip>:8888/` | CPU, temperature, load, RAM, uptime, name |
+| Wi-Fi API | `tail -f /var/log/wifi-manager-api.log` | `wifi_manager.py` requests (GCS "Add drone", joins, LED/sound shows) |
+| Wi-Fi watchdog / hotspot | `tail -f /tmp/wifi-manager.log` | joins, hotspot `Bumblebee-XXXX` up/down, failed networks |
+| Drone identity, ROS domain | `journalctl -u bumblebee-identity -u bumblebee-identity-recheck` | name, domain picks and moves (`set_identity:` / `ros_domain:` lines) |
+| ROS watchdog, clock jumps | `journalctl -u bumblebee-ros-watchdog -u bumblebee-clock-jump` | automatic stack restarts (only when disarmed) and why |
+| Health report | `bash check_drone.sh` (copy `drone/tools/check_drone.sh` from the repo) | read-only summary of all of the above |
 
 ---
 
@@ -40,6 +45,8 @@ Each line is prefixed with the launch process ID:
 [python3-15] [INFO] [vpe_fix]: gate OPEN (OFFBOARD)
 ```
 
+`start_bumblebee.sh` sets `RCUTILS_CONSOLE_OUTPUT_FORMAT='[{severity} {time}] [{name}]: {message}'` and `RCUTILS_LOGGING_BUFFERED_STREAM=0`, so after the process prefix each line carries the severity and a Unix timestamp, and lines are flushed immediately (the last lines before a freeze reach the file). Lines from the start script itself (e.g. `fcu_detect: …`) have no process prefix.
+
 Filter by node:
 
 ```bash
@@ -53,6 +60,7 @@ A healthy boot produces all of these within ~30 seconds of `systemctl restart bu
 
 | Marker | Meaning |
 |---|---|
+| `fcu_detect: flight controller found at /dev/ttyAMA0:<baud>` or `… talks at <baud> baud, not the configured 115200` | Baud detected before MAVROS starts (since 1.0.1); `no MAVLink … (flight controller off?)` means PX4 was silent and the remembered/configured rate is used |
 | `simple_offboard ready` | C++ flight node up, services registered |
 | `mavros.*HEARTBEAT` | PX4 talking over UART |
 | `aruco_detect ready (dict=1, length=…)` | ArUco detector started, dictionary loaded |
@@ -68,8 +76,8 @@ A healthy boot produces all of these within ~30 seconds of `systemctl restart bu
 | `Failed to load map file` | Wrong path to `map.txt` in `aruco.launch.py` |
 | `Connection refused` | A node started before its dependency (rare with `TimerAction` delays) |
 | `Service ... not available` | `simple_offboard` saw MAVROS service before MAVROS registered it; auto-retried |
-| `OSError: [Errno 98] Address already in use` | `sys_metrics` crash loop — see [Known Issues #4](Known‐Issues) |
-| `VER: autopilot version service timeout` | Harmless, baud-115200 quirk — see [Known Issues #8](Known‐Issues) |
+| `OSError: [Errno 98] Address already in use` | On older images: `sys_metrics` crash loop (the launch file no longer starts a copy) — see [Known Issues #4](Known‐Issues) |
+| `VER: autopilot version service timeout` | Harmless on a drone whose PX4 link runs at 115200 — see [Known Issues #8](Known‐Issues) and [MAVROS Integration](MAVROS‐Integration#fcu_url-devttyama0115200) |
 | `camera_fix: No frames received, recreating subscription...` | `v4l2_camera` died and the watchdog is recovering |
 
 ### Rotation
@@ -92,11 +100,18 @@ journalctl -u bumblebee -n 200 --no-pager
 journalctl -u bumblebee -f                # follow
 
 # helpers
-journalctl -u led-default -n 50
+journalctl -u notify-manager -n 50
 journalctl -u wifi-manager -n 50
 journalctl -u sys_metrics -n 50
 journalctl -u i2c-recover -n 50
+
+# since 1.0.1
+journalctl -u bumblebee-identity -u bumblebee-identity-recheck -n 50   # name, ROS domain
+journalctl -u bumblebee-ros-watchdog -n 50                             # "ros_watchdog: ..." restarts
+journalctl -u bumblebee-clock-jump -n 20                               # "clock_jump: ..." after NTP steps the clock
 ```
+
+`bumblebee-ros-watchdog` restarts `bumblebee`, `notify-manager` and `wifi-manager` when `/mavros/state` stops arriving through rosbridge — only when PX4 says disarmed, at most 3 times per boot. A line like `ROS graph stopped delivering data while ARMED: not restarting; land first` means it saw the fault but left the flight stack alone. A restart of `bumblebee.service` that you did not ask for usually has its reason in one of these three journals.
 
 If you see `Active: activating (auto-restart)` in `systemctl status bumblebee`, the journal will show the traceback from the Python node that aborted before `ros2 launch` got to print anything to the log file.
 
@@ -106,7 +121,7 @@ Cross-references for service files: [System-Services.md](System‐Services).
 
 ## ROS 2 rosout topic
 
-Every `get_logger().info(...)` from every running node ends up on `/rosout`. Useful when `/tmp/bumblebee.log` is mixed and you want output from one node only.
+Every `get_logger().info(...)` from every running node ends up on `/rosout`. Useful when `/tmp/bumblebee.log` is mixed and you want output from one node only. Run it in an SSH shell on the drone (it already has the drone's `ROS_DOMAIN_ID`); from a laptop, `export ROS_DOMAIN_ID=<n>` first — see [Visualization-rviz-rqt](Visualization‐rviz‐rqt).
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -195,28 +210,36 @@ See [Camera](Camera) for the full pipeline.
 curl -s http://<drone-ip>:8888/ | jq
 ```
 
-Returns JSON:
+Returns JSON (values are an example):
 
 ```json
 {
-  "cpu_temp_c": 51.3,
-  "throttled": "0x0",
-  "free_mb": 2412,
-  "load_1": 0.42,
-  "load_5": 0.50,
-  "cpu_pct_recent": 28.5,
-  "uptime_s": 19427
+  "cpu_temp": 51.3,
+  "cpu_pct": 28.5,
+  "load1": 0.42,
+  "load5": 0.50,
+  "load15": 0.47,
+  "cpu_count": 4,
+  "mem_total": 8063,
+  "mem_used": 1650,
+  "mem_pct": 20.5,
+  "uptime_s": 19427,
+  "ts": 1760265600.0,
+  "hostname": "bumblebee-20ec",
+  "name": "Bumblebee-20EC"
 }
 ```
 
 | Field | Useful when |
 |---|---|
-| `cpu_temp_c` | Anything above 80 °C means thermal throttle is imminent |
-| `throttled` | Non-zero = the SoC has thermal/voltage throttled (see `vcgencmd get_throttled`) |
-| `free_mb` | Below ~200 MB means swap thrashing is possible |
-| `cpu_pct_recent` | Pegged near 100 % during ArUco frames = `aruco_detect` is the hot path |
+| `cpu_temp` | °C. Anything above 80 °C means thermal throttle is imminent |
+| `mem_used`, `mem_pct` | MB / % in use. Little memory left means swap thrashing is possible |
+| `cpu_pct` | Pegged near 100 % during ArUco frames = `aruco_detect` is the hot path |
+| `hostname`, `name` | Which drone answered (`bumblebee-xxxx` / `Bumblebee-XXXX`) |
 
-Note: the same script is started **twice** by mistake (systemd unit + launch file). One copy crashes. See [Known Issues #4](Known‐Issues).
+Throttling is not in the JSON — check it on the drone with `vcgencmd get_throttled` (non-zero = the SoC has thermal/voltage throttled).
+
+Note (older images): the same script was also started from the launch file, and that copy crashed. The current launch file no longer starts it. See [Known Issues #4](Known‐Issues).
 
 ---
 
@@ -228,7 +251,8 @@ Tar everything that matters and pull it to your workstation:
 ssh lb@<drone-ip> 'tar czf /tmp/diag.tgz \
     /tmp/bumblebee.log \
     $(journalctl -u bumblebee -n 500 > /tmp/jbb.txt && echo /tmp/jbb.txt) \
-    ~/.ros/log/latest_log'
+    ~/.ros/log/latest_log \
+    /etc/bumblebee_version /tmp/wifi-manager.log /var/log/wifi-manager-api.log'
 
 sshpass -p lb scp lb@<drone-ip>:/tmp/diag.tgz .
 ```
@@ -237,6 +261,8 @@ Contents:
 - `/tmp/bumblebee.log` — the runtime log
 - `/tmp/jbb.txt` — last 500 lines of the systemd journal
 - `~/.ros/log/latest_log` — symlink to ROS 2's own per-launch log directory (rclcpp DDS diagnostics, rosout backup)
+- `/etc/bumblebee_version` — which release image the drone runs
+- `/tmp/wifi-manager.log`, `/var/log/wifi-manager-api.log` — Wi-Fi watchdog and Wi-Fi API logs
 
 Attach `diag.tgz` to the bug report along with what you were doing when the issue appeared.
 
@@ -262,6 +288,9 @@ ssh lb@<drone-ip> 'echo lb | sudo -S truncate -s 0 /tmp/bumblebee.log'
 
 # restart the whole stack
 ssh lb@<drone-ip> 'echo lb | sudo -S systemctl restart bumblebee'
+
+# automatic restarts / ROS domain changes (since 1.0.1)
+ssh lb@<drone-ip> 'journalctl -u bumblebee-ros-watchdog -u bumblebee-clock-jump -u bumblebee-identity-recheck -n 50 --no-pager'
 ```
 
 ---

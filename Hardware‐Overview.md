@@ -7,7 +7,7 @@ A complete inventory of what is bolted to the Bumblebee airframe and how the par
 | Component | Role | Bus / Interface | Notes |
 |---|---|---|---|
 | **Raspberry Pi 5 Model B Rev 1.1** (4 GB or 8 GB) | Companion computer running ROS 2 Jazzy on Ubuntu 24.04 LTS | — (this is the host) | Powered from BEC via USB-C (5 V / 5 A). Boots from microSD. |
-| **PX4 FCU** (Pixhawk-class) | Flight controller. Runs PX4 firmware, EKF2, motor mixing. | UART `/dev/ttyAMA0` @ **115200 baud** (MAVLink) | Connected to RPi 5 GPIO 14/15 (UART) or via TELEM2 port. |
+| **PX4 FCU** (Pixhawk-class) | Flight controller. Runs PX4 firmware, EKF2, motor mixing. | UART `/dev/ttyAMA0` (MAVLink); baud **auto-detected** at every start (typical PX4 setting 921600; fixed 115200 before 1.0.1) | Connected to RPi 5 GPIO 14/15 (UART) or via TELEM2 port. |
 | **Main camera (downward CSI)** | OV5647 fisheye. Used by `aruco_detect` for vision pose. | CSI-2 → RPi 5 CAM0 (`1f00128000.csi`) | Symlink `/dev/main_camera` → `/dev/video8`. 640×480 YUYV @ 50 Hz. |
 | **Second camera (forward CSI)** | OV5647. Monitoring / MJPEG web stream. | CSI-2 → RPi 5 CAM1 (`1f00110000.csi`) | Symlink `/dev/second_camera` → `/dev/video0`. |
 | **ATtiny microcontroller** | Drives RGB LED strip, servo, wheel motor. | I2C-1 bus, address `0x30` (RPi 5 GPIO 2/3) | Boots before RPi 5; `i2c-recover.service` clears stuck bus state at startup. |
@@ -21,9 +21,9 @@ A complete inventory of what is bolted to the Bumblebee airframe and how the par
 
 | Interface | Purpose | Endpoint |
 |---|---|---|
-| Wi-Fi `wlan0` | Primary data link — SSH, MAVLink-over-TCP, MJPEG, rosbridge | `<drone-ip>/28` (DHCP from your Wi-Fi router or hotspot) |
-| AP fallback | If hotspot unreachable, RPi 5 self-hosts an AP | `192.168.11.1` |
-| SSH | Remote shell | `lb@<drone-ip>`, password `lb` |
+| Wi-Fi `wlan0` | Primary data link — SSH, MAVLink-over-TCP, MJPEG, rosbridge | `<drone-ip>` (DHCP from your Wi-Fi router), or `bumblebee-xxxx.local` (name from the last 4 hex digits of the `wlan0` MAC) |
+| Hotspot fallback | If no known Wi-Fi is in range, the drone raises its own hotspot `Bumblebee-XXXX` (password `12345678`) within seconds | `10.42.0.1` |
+| SSH | Remote shell | `lb@bumblebee-xxxx.local` or `lb@<drone-ip>`, password `lb` |
 | MJPEG video stream | Browser-friendly camera view | `http://<drone-ip>:8080` |
 | rosbridge WebSocket | Web UI ↔ ROS 2 | `ws://<drone-ip>:9090` |
 | MAVLink TCP (GCS) | QGroundControl can connect | `tcp://<drone-ip>:5760` |
@@ -53,7 +53,7 @@ A complete inventory of what is bolted to the Bumblebee airframe and how the par
                          │      ├─┤   (Ubuntu 24.04)   │
                          │      │ │                    │
                          │      │ │  /dev/ttyAMA0      │
-                         │      └─┤  MAVROS @ 115200   │
+                         │      └─┤  MAVROS (auto baud)│
                          │        │                    │
                          │        │  CAM0 ──┐  CAM1 ──┐│
                          │        │         │        │ │
@@ -77,11 +77,11 @@ A complete inventory of what is bolted to the Bumblebee airframe and how the par
 2. ATtiny powers on immediately (sub-second). It is the first I2C device on the bus.
 3. RPi 5 boots Ubuntu — ~30 seconds to login prompt.
 4. `i2c-recover.service` runs (oneshot, `Before=bumblebee.service`) — clears any stuck I2C state from a previous session by toggling SDA/SCL.
-5. `bumblebee.service` waits 15 seconds, then runs `ros2 launch bumblebee bumblebee.launch.py`.
+5. `bumblebee.service` waits 15 seconds; `start_bumblebee.sh` then waits up to 20 s for the first NTP time sync, auto-detects the FCU baud (`fcu_detect.py`) and runs `ros2 launch bumblebee bumblebee.launch.py`.
 6. ~10 seconds later all nodes are up: `/mavros`, `/simple_offboard`, cameras, `aruco_detect`, `vpe_publisher`.
 7. LED strip animates — the visual signal that the stack is alive.
 
-Total: ~55 seconds from battery connect to stack ready.
+Total: ~55 seconds from battery connect to stack ready (up to ~20 s more when no time sync arrives, e.g. on the drone's own hotspot).
 
 ## What is on the RPi 5 GPIO header
 

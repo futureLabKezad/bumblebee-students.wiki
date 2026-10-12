@@ -4,15 +4,18 @@ This walkthrough takes you from a powered-off drone to a complete autonomous ArU
 
 > Before you start, read [Safety](Safety). Keep a clear 3-metre radius around the drone, and have your RC transmitter in hand with the kill switch ready.
 
-> Every `<drone-ip>` in this wiki means "the IP address your drone has on your Wi-Fi network". The lab default is `172.20.10.3` on an iPhone hotspot. See [Wiki conventions](Home#wiki-conventions).
+> Every `<drone-ip>` in this wiki means "your drone's address on your Wi-Fi network": its name `bumblebee-xxxx.local` (last 4 hex digits of its wlan0 MAC, shown as `Bumblebee-XXXX` in the GCS) or its IP. On the drone's own hotspot it is `10.42.0.1`. See [Wiki conventions](Home#wiki-conventions).
+
+> This page describes drone image **1.0.1** ([Release v1.0.1](Release‐v1.0.1)). A freshly flashed card has no Wi-Fi saved: the drone starts on its own hotspot and you add it to your Wi-Fi in Step 2.
 
 ## What you need
 
 | Item | Notes |
 |---|---|
 | Bumblebee drone | Battery charged — full 6S pack reads **25.2 V** (4.20 V/cell × 6); minimum to fly **23.0 V** |
-| Workstation (macOS or Linux laptop) | With `ssh` installed |
-| Wi-Fi network the drone is provisioned for | iPhone Personal Hotspot in the lab; could be any AP elsewhere |
+| Workstation (macOS, Windows or Linux laptop) | With `ssh` installed |
+| [Bumblebee GCS](Ground‐Control‐Station) app 1.1.0 | Mac or Windows; needed for **Add drone** (putting a new drone on your Wi-Fi) |
+| A Wi-Fi network for the drone and the workstation | iPhone Personal Hotspot in the lab; could be any AP elsewhere |
 | RC transmitter | Powered on, bound, kill switch armed |
 | Printed ArUco map | Default markers: IDs 0, 1, 2, 3, 11, 12, 13 (two vertical columns) |
 
@@ -20,31 +23,32 @@ This walkthrough takes you from a powered-off drone to a complete autonomous ArU
 
 1. Place the drone on the floor, props clear of people and walls.
 2. Plug in the 6S battery to the XT60 connector.
-3. The drone beeps as the FCU boots. The Pi 5 takes ~30 seconds to come up, plus an extra 15 seconds before `bumblebee.service` runs.
+3. The drone beeps as the FCU boots. The Pi 5 takes ~30 seconds to come up, plus an extra 15 seconds before `bumblebee.service` runs; its start script then waits up to 20 s for the first NTP clock sync and detects the flight controller's baud rate before launching ROS 2.
 4. Wait until you see the RGB LED strip animation — that signals the stack is launched.
 
 ## Step 2 — Connect your workstation to the same Wi-Fi as the drone
 
-> The lab default is an iPhone hotspot. Whatever Wi-Fi the drone is configured to join, your workstation needs to be on the same network. See [Wi-Fi Connection](Wi‐Fi‐Connection) for client-mode and AP-fallback details.
+> The lab default is an iPhone hotspot. Whatever Wi-Fi the drone joins, your workstation needs to be on the same network. See [Wi-Fi Connection](Wi‐Fi‐Connection) for client-mode and hotspot details.
 
-1. Turn on Personal Hotspot on your iPhone (same SSID as the drone is provisioned to).
-2. Join the same hotspot on your workstation.
-3. The drone joins this hotspot automatically at boot. Verify it is online:
+1. Turn on Personal Hotspot on your iPhone (or use any Wi-Fi) and join it on your workstation.
+2. **New drone, or the drone does not know this Wi-Fi yet:** with no known network in range the drone raises its own hotspot `Bumblebee-XXXX` within seconds. Open the Bumblebee GCS app, press **Add drone**, pick the drone and enter your Wi-Fi password. The app sends your Wi-Fi to the drone over its hotspot; the drone joins it and appears in the app's list by name. If the join fails (e.g. wrong password), the app shows the reason the drone reports.
+3. **Drone already set up:** it joins a known network automatically at boot and the GCS lists it by name.
+4. Verify it is online:
 
 ```bash
-ping -c 3 <drone-ip>
+ping -c 3 bumblebee-xxxx.local     # or: ping -c 3 <drone-ip>
 ```
 
-If you get no replies, fall back to the AP mode at `192.168.11.1` — see [Wi-Fi Connection](Wi‐Fi‐Connection).
+If you get no replies, join the drone's hotspot `Bumblebee-XXXX` (password `12345678`) and use `10.42.0.1` — see [Wi-Fi Connection](Wi‐Fi‐Connection).
 
 ## Step 3 — SSH into the drone
 
 ```bash
-ssh lb@<drone-ip>
+ssh lb@<drone-ip>          # e.g. ssh lb@bumblebee-xxxx.local, or ssh lb@10.42.0.1 on the drone's hotspot
 # password: lb
 ```
 
-You should land in `/home/lb`. See [SSH Access](SSH‐Access) for SSH-key setup so you do not type the password every time.
+You should land in `/home/lb`. Every drone generates its own SSH host keys on first boot, so after reflashing a card your workstation may warn "REMOTE HOST IDENTIFICATION HAS CHANGED" — remove the old key once with `ssh-keygen -R <drone-ip>`. See [SSH Access](SSH‐Access) for SSH-key setup so you do not type the password every time.
 
 ## Step 4 — Check the stack is running
 
@@ -55,13 +59,13 @@ systemctl status bumblebee
 Expected output (truncated):
 
 ```
-● bumblebee.service - Bumblebee ROS 2 stack
+● bumblebee.service - Bumblebee ROS2 Launch
      Loaded: loaded (/etc/systemd/system/bumblebee.service; enabled)
      Active: active (running) since ...
    Main PID: 1234 (ros2)
 ```
 
-Now list ROS 2 nodes:
+Now list ROS 2 nodes. Each drone has its own `ROS_DOMAIN_ID`; an SSH login shell on the drone already has it (from `/etc/bumblebee/ros.env`), so you see this drone's nodes only:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -83,7 +87,11 @@ You should see at least:
 
 If `/mavros` is missing, see [Common Errors](#common-errors) below.
 
+For a full read-only health report (services, Wi-Fi, Bonjour record, ROS domain, flight controller link), copy `drone/tools/check_drone.sh` from the repository to the drone and run `bash check_drone.sh` as `lb` — it changes nothing.
+
 ## Step 5 — Confirm ArUco detection
+
+> `aruco_detect` only processes camera frames while the drone is **armed or in OFFBOARD** (parameter `gate_by_flight_state`, on by default) — that is also why the GCS shows the ArUco map picture only then. On the ground and disarmed, the two checks below stay silent; that is expected, not a fault.
 
 Hold the drone above the printed ArUco map (or place the map under it) and check:
 
@@ -123,7 +131,7 @@ Expected: ~30 Hz. If it is silent, the gate in `vpe_fix.py` is not open — see 
 The simplest mission is `flight_marker.py`: takeoff, navigate to the centre of the ArUco map, hover, land.
 
 ```bash
-python3 ~/ros2_ws/src/bumblebee/examples/flight_marker.py
+python3 ~/ros2_ws/src/bumblebee/examples/flight/flight_marker.py
 ```
 
 Expected log output:
@@ -144,11 +152,13 @@ The drone should arm, climb to about 1.5 m, hover briefly over the map, then des
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `ssh: connect to host <drone-ip> port 22: Operation timed out` | Drone not on the hotspot | Check hotspot SSID matches. Fall back to AP mode `192.168.11.1`. |
+| `ssh: connect to host <drone-ip> port 22: Operation timed out` | Drone not on your Wi-Fi | Add it with **Add drone** in the GCS, or join its hotspot `Bumblebee-XXXX` (password `12345678`) and use `10.42.0.1`. |
+| `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` | Card was reflashed; the drone made new SSH host keys | `ssh-keygen -R <drone-ip>`, then connect again. |
 | `systemctl status bumblebee` shows `failed` | Stack crashed at boot | `journalctl -u bumblebee -n 100` to see why. Most often: FCU not connected. |
-| `ros2 node list` shows only `/mavros` (no `/mavros/mavros`) | MAVLink not connecting to FCU | Check the UART cable to PX4 TELEM2. Run `sudo dmesg \| grep ttyAMA0`. |
-| `ros2 topic echo /aruco_detect/markers` always empty | Camera not aimed at map, or wrong camera | The ArUco map must be under the **downward** camera (`/dev/main_camera`). |
-| `navigate` times out at 15 sec with `auto_arm=True` | Arming failed | Check battery voltage (`drone.get_telemetry().voltage`). Below 13.5 V PX4 refuses to arm. |
+| `ros2 node list` shows only `/mavros` (no `/mavros/mavros`) | MAVLink not connecting to FCU | Check the UART cable to PX4 TELEM2. Run `sudo dmesg \| grep ttyAMA0`. The baud is auto-detected at every start: `grep fcu_detect /tmp/bumblebee.log` shows what was found. |
+| rviz / rqt / `ros2 topic list` **on your laptop** shows none of the drone's topics | Laptop is on a different ROS domain | `export ROS_DOMAIN_ID=<n>` of that drone (`<n>` is in `/etc/bumblebee/ros.env` on the drone, or printed by `check_drone.sh`). |
+| `ros2 topic echo /aruco_detect/markers` always empty | Drone disarmed and not in OFFBOARD (detection is gated — expected), or camera not aimed at map, or wrong camera | The ArUco map must be under the **downward** camera (`/dev/main_camera`). |
+| `navigate` times out at 15 sec with `auto_arm=True` | Arming failed | Check the battery with a LiPo checker — PX4 battery measurement is off on this build (`BAT1_SOURCE = -1`), so the drone does not report voltage (the GCS shows "—"). |
 | Drone climbs, drifts immediately, then lands | EKF not fused vision pose | `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` — must be ~30 Hz. If 0, see [Vision Pose Pipeline](Vision‐Pose‐Pipeline). |
 | `flight_marker.py` errors `ModuleNotFoundError: drone` | `examples/` not on path | The script auto-inserts the path; if you copied the script elsewhere, add `sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')` at the top. |
 

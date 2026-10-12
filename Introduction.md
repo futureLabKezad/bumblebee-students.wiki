@@ -7,7 +7,7 @@
 - Computer vision — ArUco marker detection feeding a vision pose estimator (VPE)
 - Indoor autonomous flight without GPS, using vision as the primary position source
 
-The platform is the active, currently-deployed firmware that runs on the lab drones. Every drone gets its own IP from your Wi-Fi network — this wiki uses `<drone-ip>` as a placeholder throughout (see [Wiki conventions](Home#wiki-conventions)). All examples target ROS 2 Jazzy — if you find a tutorial that mentions `catkin_ws`, `roslaunch`, or `rostopic`, it is the old ROS 1 wiki and is no longer maintained.
+The platform is the active, currently-deployed firmware that runs on the lab drones — drone SD image **1.0.1** with the Bumblebee GCS 1.1.0 app ([Release v1.0.1](Release‐v1.0.1)). Every drone flashed from that one image names itself after its wlan0 MAC (`bumblebee-xxxx`, reachable as `bumblebee-xxxx.local`, shown as `Bumblebee-XXXX` in the GCS) and gets its own IP from your Wi-Fi network — this wiki uses `<drone-ip>` as a placeholder throughout (see [Wiki conventions](Home#wiki-conventions)). All examples target ROS 2 Jazzy — if you find a tutorial that mentions `catkin_ws`, `roslaunch`, or `rostopic`, it is the old ROS 1 wiki and is no longer maintained.
 
 ## Target audience
 
@@ -25,7 +25,7 @@ The platform is the active, currently-deployed firmware that runs on the lab dro
 | Component | Role | Connection |
 |---|---|---|
 | Raspberry Pi 5 (4 GB / 8 GB) | Companion computer running ROS 2 | Powered from BEC; runs Ubuntu 24.04 LTS |
-| PX4 FCU (Pixhawk-class) | Flight controller — motor mixing, IMU fusion, attitude control | UART `/dev/ttyAMA0` @ **115200** baud |
+| PX4 FCU (Pixhawk-class) | Flight controller — motor mixing, IMU fusion, attitude control | UART `/dev/ttyAMA0`, baud auto-detected at every start (before 1.0.1 fixed at **115200**) |
 | Main camera (downward CSI) | ArUco marker detection → vision pose | RPi 5 CAM0 (CSI), symlink `/dev/main_camera` |
 | Second camera (forward CSI) | Monitoring / FPV stream | RPi 5 CAM1 (CSI), symlink `/dev/second_camera` |
 | ATtiny microcontroller | RGB LED strip, servo, wheel motor | I2C-1 bus, address `0x30` |
@@ -47,7 +47,7 @@ RPi libcamera fork          0.7.0     (locally built, LD_PRELOAD)
 Pick a path based on what you want to do first:
 
 1. **I just want to make the drone fly.** → [Quick-Start](Quick‐Start) — 10 minutes from power-on to a flown ArUco mission.
-2. **I am setting up Wi-Fi for the first time.** → [Wi-Fi Connection](Wi‐Fi‐Connection)
+2. **I am setting up Wi-Fi for the first time.** → **Add drone** in the [Ground Control Station](Ground‐Control‐Station) app; details in [Wi-Fi Connection](Wi‐Fi‐Connection)
 3. **I need to log into the drone.** → [SSH Access](SSH‐Access)
 4. **I want to write Python that controls the drone.** → [Drone Py API](Drone‐Py‐API)
 5. **I am new to ROS 2 vocabulary.** → [Glossary](Glossary)

@@ -22,7 +22,7 @@ They share one Python library — [`drone.py`](Drone‐Py‐API) — which wraps
 | `check_aruco.py` | Block until a marker is visible | Used as a guard at the start of every flight script |
 | `set_params.py` | Tune PX4 parameters from Python | Calls the `ParamSetV2` service |
 | `led.py` / `led_strip.py` | LED-strip demos | I2C to ATtiny at `0x30` |
-| `animations/*.py` | Standalone LED animations: `breathing`, `fire`, `police`, `rainbow`, `strobe`, `theater` | Use `led_take_control()`; see [LED Strip](LED‐Strip) |
+| `animations/*.py` | Standalone LED animations: `breathing`, `fire`, `police`, `rainbow`, `strobe`, `theater`; since 1.0.1 also the LED/sound shows `party`, `siren`, `alarm`, `victory` and the `rainbow_theater` animation | Use `led_take_control()`; see [LED Strip](LED‐Strip) |
 | `misc/play_tunes.py` | Play the buzzer tune presets in sequence | `play_tune` / `play_sound`; see [Sound and Notifications](Sound‐and‐Notifications) |
 | `servo.py` | Servo angle commands over I2C | Standard hobby servo on VSG port |
 | `wheel.py` | Wheel module speed commands over I2C | Continuous servo / ESC on VSG port |
@@ -71,7 +71,7 @@ Key lines explained:
 
 | Line | What it does |
 |---|---|
-| `sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')` | Points Python at the on-drone `drone.py` library so `import drone` works. Same path applies on both client mode (<drone-ip>) and AP-fallback mode (192.168.11.1). |
+| `sys.path.insert(0, '/home/lb/ros2_ws/src/bumblebee/examples')` | Points Python at the on-drone `drone.py` library so `import drone` works. Same path applies on both client mode (<drone-ip>) and hotspot-fallback mode (10.42.0.1). |
 | `drone.enable_safe_interrupt()` | Installs a SIGINT handler so Ctrl+C lands the drone instead of leaving it mid-air. Always first. |
 | `drone.check_aruco(timeout=10)` | Blocks up to 10 s waiting for at least one map marker to be detected. Returns `False` on timeout. **Aborts the script** if no marker is visible — the drone has no other way to know where it is. |
 | `drone.print_pos('START')` | Prints `x, y, z, yaw, mode, armed` from `/get_telemetry`. Useful as a "I am here" stamp in the log. |

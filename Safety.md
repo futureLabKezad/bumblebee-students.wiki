@@ -24,6 +24,11 @@ t = drone.get_telemetry()
 print(f"voltage={t.voltage:.2f} V  cell={t.cell_voltage:.2f} V")
 ```
 
+> **The stock setup does not measure the battery.** PX4 battery measurement is off
+> (`BAT1_SOURCE = -1` in `PX4_parameters/*.params`), so `voltage` / `cell_voltage` above are not a
+> real reading and the GCS shows "—" for the battery. Measure the pack with a LiPo checker before
+> and after every flight. See [Power Setup](Power‐Setup).
+
 Land at 14.0 V or when any cell approaches 3.5 V — whichever comes first.
 
 ## 2. Propellers — never spin near hands
@@ -54,6 +59,8 @@ The order to use them on a runaway:
 2. Otherwise, throttle to zero and try to guide it down with attitude on the RC.
 3. Only use software disarm if you cannot reach the RC.
 
+> **Ground wheel and servo with the RC off.** Since 1.0.1, when the transmitter is off (no RC signal) the ground-drive wheel stays stopped and the servo stays where it is. On older images a switched-off transmitter made the wheel run **full reverse** — keep hands clear of the wheel on those. See [RC Setup](RC‐Setup#no-rc-signal).
+
 ## 4. Indoor flight rules
 
 | Rule | Why |
@@ -75,6 +82,8 @@ A "runaway" means: the drone is doing something other than what your script told
 | Oscillating in place | OFFBOARD setpoints stuttering (e.g. Wi-Fi outage during a script) | `drone.safe_land()` or RC throttle down. |
 | Spinning yaw | yaw-lock not engaged in `aruco_detect` | Kill switch, debrief in the lab. |
 | Motors arm but drone does not lift | Underpowered battery; cold battery | Disarm. Replace battery. |
+
+> **No automatic recovery while armed.** Since 1.0.1 the drone can restart its own ROS services — `bumblebee-ros-watchdog` when `/mavros/state` stops arriving through rosbridge, `bumblebee-clock-jump.timer` after a clock jump, and the ROS-domain re-check (`bumblebee-identity-recheck.timer`) when another drone on the Wi-Fi uses the same `ROS_DOMAIN_ID`. Each one restarts the flight stack (`bumblebee.service`) **only when PX4's own heartbeat says disarmed**; armed or unknown, it is left alone. The update installer `install_on_drone.sh` likewise refuses to run while PX4 reports armed or unknown. So if the GCS loses telemetry in the air, fly and land with the RC — nothing will reset the drone mid-flight.
 
 ## 6. Ctrl+C — soft interrupt
 
@@ -100,16 +109,17 @@ If you forget to enable safe interrupt, **do not press Ctrl+C while the drone is
 
 ## 7. Pre-flight checklist (read every time)
 
-- [ ] Battery freshly charged, no puffing, voltage ≥ 15.5 V.
+- [ ] Battery freshly charged, no puffing, voltage ≥ 15.5 V — measured with a LiPo checker (the drone does not report it).
 - [ ] All four props secure and undamaged.
 - [ ] RC transmitter on, bound, kill switch tested on the ground.
 - [ ] Clear 3-metre radius.
-- [ ] Workstation connected to the same Wi-Fi as the drone.
-- [ ] `ssh lb@<drone-ip>` succeeds, `systemctl status bumblebee` is **active**.
-- [ ] `ros2 topic echo /aruco_detect/markers -n 1` shows at least 1 marker.
-- [ ] `ros2 topic hz /mavros/mavros/vision_pose/pose_cov` shows ~30 Hz.
+- [ ] Workstation connected to the same Wi-Fi as the drone (or to its hotspot `Bumblebee-XXXX`).
+- [ ] `ssh lb@bumblebee-xxxx.local` (or `ssh lb@<drone-ip>`) succeeds, `systemctl status bumblebee` is **active**.
+- [ ] The bottom camera (`/main_camera/image_raw`, *Bottom* view in the GCS) shows the ArUco map, flat and well-lit.
 - [ ] Your flight script starts with `drone.enable_safe_interrupt()`.
 - [ ] Observer is reading the terminal output out loud.
+
+> **ArUco is checked in the air, not on the ground.** `aruco_detect` only processes camera frames while the drone is armed or in OFFBOARD (`gate_by_flight_state`). On the ground `/aruco_detect/markers`, the GCS *ArUco* camera tab and ArUco map picture, and the vision pose `/mavros/mavros/pose_cov` (~30 Hz in flight) stay empty — that is expected. Earlier checklists asked for markers on `/aruco_detect/markers` before arming; with the gate that check cannot pass.
 
 ## Related reading
 

@@ -59,7 +59,7 @@ def set_servo_angle(angle):
 
 The 20 ms sleep absorbs the ATtiny's PWM update latency.
 
-There is also a ROS 2 node `/servo_rc` that maps RC channel 9 (CH9, usually the left top-knob) to `set_servo_angle` so you can drive it from the transmitter. See [RC Setup](RC‐Setup).
+There is also a ROS 2 node `/servo_rc` that maps RC channel 9 (CH9, usually the left top-knob) to `set_servo_angle` so you can drive it from the transmitter. With no RC signal (0 µs, or outside 800–2200 µs) it leaves the servo where it is (since 1.0.1). See [RC Setup](RC‐Setup).
 
 ## Wheel motor
 
@@ -88,7 +88,7 @@ wheel_init = ExecuteProcess(
          'import drone; drone.set_servo_speed(128)'])
 ```
 
-The `/wheel_rc` ROS 2 node maps RC channel 7 to wheel speed at runtime.
+The `/wheel_rc` ROS 2 node maps RC channel 7 to wheel speed at runtime. Since 1.0.1 no RC signal (0 µs, or outside 800–2200 µs) means **stop**, and the wheel is stopped if no valid RC frame arrives for 1 s; before 1.0.1 an RC transmitter that was off read as "full reverse".
 
 ## Temperature sensors
 
@@ -147,7 +147,7 @@ This is a coordination flag, not an I2C register, but it lives in this same subs
 
 | Owner | Behaviour |
 |---|---|
-| `led-default.service` | Polls `/tmp/led_busy` once per cycle. Pauses while the file exists. |
+| `notify-manager.service` | Polls `/tmp/led_busy` once per cycle. Pauses while the file exists. (The older `led-default.service` did the same; it is disabled on current images.) |
 | `drone.led_take_control()` | Creates the file. |
 | `drone.led_release_control()` | Removes the file. |
 

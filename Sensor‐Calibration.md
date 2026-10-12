@@ -144,7 +144,7 @@ ros2 topic echo /main_camera/camera_info -n 1
 
 ## IMU and compass calibration — QGroundControl
 
-QGroundControl (QGC) is the supported GCS. Bumblebee exposes a TCP MAVLink bridge at `tcp://<drone-ip>:5760` so you do not need a physical USB cable.
+QGroundControl (QGC) is the tool for PX4 sensor calibration (the [Bumblebee GCS](Ground‐Control‐Station) app is for watching and flying the drone). Bumblebee exposes a TCP MAVLink bridge at `tcp://<drone-ip>:5760` so you do not need a physical USB cable.
 
 ### Connecting QGC to the drone
 

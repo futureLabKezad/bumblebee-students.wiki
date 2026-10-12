@@ -1,8 +1,17 @@
 # Troubleshooting
 
-Actionable flows for the most common failure modes on Bumblebee (ROS 2 Jazzy on Raspberry Pi 5, `<drone-ip>`). Each section is one symptom: try the checks top-to-bottom, the first hit wins.
+Actionable flows for the most common failure modes on Bumblebee (ROS 2 Jazzy on Raspberry Pi 5, SD image 1.0.1). `<drone-ip>` below means `bumblebee-xxxx.local` (the drone's name, from the last 4 hex digits of its wlan0 MAC) or its IP. Each section is one symptom: try the checks top-to-bottom, the first hit wins.
 
 For an inventory of confirmed quirks (things that look broken but are working as intended), see [Known Issues](Known‐Issues). For where to read what, see [Logs](Logs).
+
+**First, a quick health report.** `drone/tools/check_drone.sh` is read-only (changes nothing). Copy it to the drone and run it as `lb`:
+
+```bash
+scp drone/tools/check_drone.sh lb@<drone-ip>:
+ssh lb@<drone-ip> 'bash check_drone.sh'
+```
+
+It reports the name, the services, the Wi-Fi state and hotspot SSID, the Bonjour record, the listening ports, the flight-controller link (detected baud), the ROS 2 domain, the cameras, the MAVROS connection and recent errors.
 
 ---
 
@@ -12,40 +21,51 @@ You ran `ssh lb@<drone-ip>` and got `No route to host`, `Operation timed out`, o
 
 ### 1. Are you on the right network?
 
-The drone joins the **iPhone Personal Hotspot** (`172.20.10.0/28`). If your workstation is on home WiFi or office WiFi, that subnet doesn't exist.
+The drone joins one of its saved Wi-Fi networks (a router, a lab access point or a phone hotspot). Your workstation must be on the **same** network.
 
 ```bash
+ping bumblebee-xxxx.local          # does the name resolve and answer?
 ifconfig en0 | grep inet           # do you have an IP on the same subnet as the drone?
-route -n get <drone-ip>           # is there a route?
+route -n get <drone-ip>            # is there a route?
 ```
 
-If not — bring up the Wi-Fi network the drone is configured for (iPhone hotspot, your home router, lab access point, etc.) and let your workstation re-associate.
+If not, bring up the Wi-Fi network the drone is configured for and let your workstation re-associate.
 
-### 2. Did the drone fall back to AP mode?
+> Before 1.0.1 the lab drones joined an iPhone Personal Hotspot (`172.20.10.0/28`, drone at `172.20.10.3`). A freshly flashed 1.0.1 card has **no** saved networks: it starts on its hotspot until you add it with the GCS (**Add drone**).
 
-If the drone can't see its configured Wi-Fi network, `wifi-watchdog.service` flips it to `bumblebee-hotspot` (the drone becomes an AP). In that mode the drone is at `192.168.11.1`.
+### 2. Did the drone fall back to its hotspot?
+
+If the drone can't see a saved Wi-Fi network, `wifi-watchdog.service` switches it to `bumblebee-hotspot` within seconds (the drone becomes an AP). Look for the SSID `Bumblebee-XXXX` (password `12345678`) in your workstation's Wi-Fi list, join it, and reach the drone at `10.42.0.1`:
 
 ```bash
-ping <drone-ip>                   # primary
-ping 192.168.11.1                  # fallback
-sshpass -p lb ssh lb@192.168.11.1
+ping 10.42.0.1
+sshpass -p lb ssh lb@10.42.0.1
 ```
 
-Look for the SSID `bumblebee-xxxx` in your workstation's WiFi list.
+> Before 1.0.1 this page gave the fallback address as `192.168.11.1`.
 
-### 3. Check the Wi-Fi LED on the drone
+If you used **Add drone** and the drone came back to its hotspot, the join failed. The GCS shows why (wrong password, network not found, no DHCP address). The same reason is in `last_error` of `curl -s http://10.42.0.1:8765/api/wifi/status`. See [Wi-Fi Connection](Wi‐Fi‐Connection).
 
-- **Solid green** — associated with a network
-- **Blinking green** — searching / connecting
-- **Off / red** — interface down (rare)
+### 3. Check the LED strips on the drone
+
+With `notify-manager.service` running, the LED strips show the Wi-Fi state (`drone/ros2_ws/src/bumblebee/scripts/notify_manager.py`):
+
+- **Cyan breathing**: the drone's own hotspot is up
+- **Amber rotating ring**: not connected, searching / connecting
+- **Rainbow**: connected to a Wi-Fi network
+- **Red strobe**: the flight-controller link was up and dropped
+
+If another script (an LED animation, the GCS's LED screen) holds the strips, they show that instead.
 
 ### 4. Hard reset
 
 Long-press the power switch (5 s) to force-reboot. Wait ~30 s for the systemd boot sequence to complete and try SSH again.
 
-### 5. Last resort — UART console
+### 5. Last resort: Ethernet cable
 
-If you have a USB-UART adapter, you can attach to `/dev/ttyAMA0` directly. Power the drone, baud 115200. You'll see Ubuntu's tty login prompt.
+Plug in a network cable: `eth0` gets an address over DHCP from your router.
+
+> Older versions of this page suggested a USB-UART console on `/dev/ttyAMA0` at 115200. On the Bumblebee, `/dev/ttyAMA0` is the **flight-controller link** (MAVLink to PX4, used by MAVROS), not a login console.
 
 See [Wi-Fi-Connection.md](Wi‐Fi‐Connection) for the full network model.
 
@@ -95,6 +115,8 @@ source /home/lb/ros2_ws/install/setup.bash
 ros2 node list
 ```
 
+In a one-off `ssh lb@<drone-ip> 'cmd'`, cron job or other non-login shell, also `source /etc/profile.d/bumblebee-ros.sh` first: it sets this drone's `ROS_DOMAIN_ID` and `FASTDDS_BUILTIN_TRANSPORTS=UDPv4` from `/etc/bumblebee/ros.env`.
+
 ### 2. Is the stack running?
 
 ```bash
@@ -105,18 +127,47 @@ If inactive — see "activating (auto-restart)" above.
 
 ### 3. `ROS_DOMAIN_ID` mismatch
 
-The drone defaults to domain `0`. If you exported `ROS_DOMAIN_ID=42` in your shell, you'll see nothing.
+Since 1.0.1 each drone runs in its own ROS 2 domain (`ROS_DOMAIN_ID` 1–101, derived from its MAC by `scripts/ros_domain.py`), so several drones on one Wi-Fi never see each other's topics. All ROS services and login shells read it from `/etc/bumblebee/ros.env`. Your shell must use the **same** domain:
 
 ```bash
-echo $ROS_DOMAIN_ID                # should be empty or 0
-unset ROS_DOMAIN_ID
+grep ROS_DOMAIN_ID /etc/bumblebee/ros.env   # the drone's domain
+echo $ROS_DOMAIN_ID                          # must be the same number
 ```
+
+If they differ (for example you exported another value, or the shell was not a login shell), run `source /etc/profile.d/bumblebee-ros.sh`.
+
+**On a laptop** (rviz, rqt, `ros2` CLI): `export ROS_DOMAIN_ID=<n>` of that drone. `<n>` is in `ros.env` on the drone, in the drone's Bonjour TXT record `ros_domain`, and printed by `check_drone.sh`. If another drone on the Wi-Fi already used the same domain, one of them moved to a free one (re-checked every minute), so look the number up again rather than remembering it.
+
+> Before 1.0.1 every drone used domain `0` (the ROS default), and all drones on one Wi-Fi shared one ROS graph.
 
 ### 4. DDS discovery sanity check
 
 ```bash
 ros2 doctor --report | head -40
 ```
+
+The drone's services use Fast DDS over UDP only (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`, set in the systemd drop-in `ros-env.conf` and in `ros.env`), with 4–8 MB socket buffers (`/etc/sysctl.d/60-bumblebee-dds.conf`). Discovery range is the ROS default (`SUBNET`).
+
+---
+
+## ROS nodes stop exchanging data (GCS telemetry freezes)
+
+The GCS shows no new telemetry, rosapi calls time out or the camera stops, typically a minute or two after power-on, while MAVROS still talks to the flight controller.
+
+**Before 1.0.1** this happened regularly: with Fast DDS's default shared-memory transport the drone's nodes stopped exchanging data 1–2 minutes after start (Fast-DDS #6569). It never recovered without a restart. 1.0.1 fixes it with the UDP transport and bigger socket buffers (see above), and adds three safety nets:
+
+- `start_bumblebee.sh` waits up to 20 s for the first NTP sync before starting the stack (the Pi has no RTC, and nodes running across a clock jump stop exchanging data).
+- `bumblebee-clock-jump.timer` restarts the ROS services if the clock jumps later. The flight stack is restarted only when PX4 says disarmed.
+- `bumblebee-ros-watchdog.service`: if `/mavros/state` stops arriving through rosbridge, it restarts the ROS services. It only does so when PX4's own heartbeat says disarmed, after a 60 s grace period, at most 3 times per boot and with a 10 min back-off.
+
+What did they do?
+
+```bash
+journalctl -u bumblebee-ros-watchdog -n 50 --no-pager
+journalctl -u bumblebee-clock-jump -n 20 --no-pager
+```
+
+If the watchdog says it gave up, or the problem happened while armed, land, disarm, and restart the stack yourself (`sudo systemctl restart bumblebee`) or reboot.
 
 ---
 
@@ -136,19 +187,21 @@ If missing — kernel/dtoverlay issue, see `dmesg | grep -i ttyAMA`.
 
 Look at the FCU board. It has its own LED (typically solid blue + blinking green). If dark — battery dead, connector loose, or board faulty.
 
-### 3. Is the baud right?
+### 3. Was the baud detected?
 
-It must be **115200** — see [Known Issues #2](Known‐Issues). Verify:
+Since 1.0.1 the baud is **auto-detected at every start** of `bumblebee.service`: `scripts/fcu_detect.py` listens on `/dev/ttyAMA0` (read-only, it never sends anything) and picks the rate at which CRC-valid MAVLink frames arrive. The typical PX4 setting is **921600**. The result is remembered in `/home/lb/.bumblebee/fcu_url`. The fixed `fcu_url: /dev/ttyAMA0:115200` in `/home/lb/mavros_params.yaml` is now only the default the detector falls back to. Check what it found:
 
 ```bash
-ssh lb@<drone-ip> 'cat /home/lb/mavros_params.yaml | grep fcu_url'
-# expected: fcu_url: /dev/ttyAMA0:115200
+ssh lb@<drone-ip> 'cat /home/lb/.bumblebee/fcu_url'
+# e.g. /dev/ttyAMA0:921600
 
-ssh lb@<drone-ip> 'stty -F /dev/ttyAMA0'
-# expected: speed 115200 baud
+ssh lb@<drone-ip> 'grep -a fcu_detect /tmp/bumblebee.log | tail -3'
+# "flight controller found at ..." or "flight controller talks at N baud, not the configured M; using ..."
 ```
 
-If the file says 921600, fix it and restart `bumblebee.service`.
+If the log says `no MAVLink on /dev/ttyAMA0 at any tested rate (flight controller off?)`, the flight controller was silent when the stack started (unpowered, still booting, or a loose cable). Fix that, then `sudo systemctl restart bumblebee` to detect again. There is no need to edit the baud in `mavros_params.yaml` any more.
+
+> Before 1.0.1 the baud was fixed at 115200 and had to match PX4's `SER_TEL1_BAUD` by hand. The two parameter snapshots in `PX4_parameters/` differ (921600 vs 115200), see [Known Issues #2](Known‐Issues).
 
 ### 4. Is something else holding the port?
 
@@ -167,6 +220,10 @@ sudo systemctl disable --now serial-getty@ttyAMA0
 ## ArUco markers not detected
 
 `drone.check_aruco(timeout=5)` returns `False`, or `vpe_fix` doesn't log any `markers=[...]`.
+
+### 0. Is the drone armed or in OFFBOARD?
+
+`aruco_detect` only processes camera frames while the drone is **armed or in OFFBOARD** (parameter `gate_by_flight_state`, default on). On the ground, disarmed, `/aruco_detect/markers` stays empty and the GCS's ArUco map picture does not appear. That is expected, not a fault.
 
 ### 1. Is the camera publishing?
 
@@ -262,7 +319,7 @@ Look for `vpe_fix: gate OPEN (OFFBOARD)`. If you see only `gate CLOSED` — visi
 
 ### 2. Is PX4 actually fusing vision?
 
-`EKF2_EV_CTRL` must be `15` (bitmask: horizontal pos + vertical pos + yaw + speeds). `vpe_fix.py` writes this, but it can revert if PX4 was rebooted independently. From the drone:
+`EKF2_EV_CTRL` must be `15` (bitmask: horizontal pos + vertical pos + yaw + speeds). It lives in PX4 flash — the current `vpe_fix.py` does not write it (older versions toggled it); if it is wrong, the maintainer fixes it in QGC. From the drone:
 
 ```bash
 ros2 service call /mavros/mavros/param/get rcl_interfaces/srv/GetParameters '{names: [EKF2_EV_CTRL]}'
@@ -279,9 +336,13 @@ ros2 topic hz /aruco_detect/markers
 # expected: 10 Hz while at least one marker is in view
 ```
 
-### 4. Camera calibration is the default placeholder
+### 4. Is the camera calibration the default placeholder?
 
-See [Known Issues #6](Known‐Issues). 5–10 cm of accumulated drift over a 7-marker trajectory can come from this alone.
+```bash
+grep -A3 camera_matrix ~/.ros/camera_info/main_camera_640x480.yaml
+```
+
+If it shows `560.0, 0, 320.0, …` it is the placeholder, see [Known Issues #6](Known‐Issues). 5–10 cm of accumulated drift over a 7-marker trajectory can come from this alone. The V1.0.0-beta and 1.0.1 images carry a fisheye (`equidistant`) calibration instead (repository copy: `drone/system/camera/camera_info/main_camera_640x480.yaml`).
 
 ---
 
@@ -319,6 +380,10 @@ See [Camera.md](Camera) for the full pipeline.
 ## I2C peripheral (LED / servo / wheel) not responding
 
 LEDs don't change color, servo doesn't move, drive wheel doesn't spin.
+
+### 0. Wheel or servo on RC: is the transmitter on?
+
+`wheel_rc.py` (CH7) and `servo_rc.py` (CH9) treat "no RC signal" (0 µs, or anything outside 800–2200 µs) as **stop** for the wheel and **leave it alone** for the servo. The wheel also stops if no RC frame arrives for 1 s. So with the transmitter off, a wheel that doesn't spin is expected. Before 1.0.1, RC off meant "wheel full reverse".
 
 ### 1. Is the slave on the bus?
 
@@ -389,10 +454,11 @@ See [Video-Stream.md](Video‐Stream) for the stream architecture.
 
 ## When in doubt
 
-1. **Read the log** — `tail -f /tmp/bumblebee.log` ([Logs.md](Logs)).
-2. **Restart the stack** — `sudo systemctl restart bumblebee`.
-3. **Reboot the drone** — clears I2C / camera / UART issues.
-4. **Capture a bug report** — see [Logs.md](Logs) "Capturing a full bug report".
+1. **Run the health report**: `bash check_drone.sh` on the drone (`drone/tools/check_drone.sh`, read-only).
+2. **Read the log**: `tail -f /tmp/bumblebee.log` ([Logs.md](Logs)).
+3. **Restart the stack**: `sudo systemctl restart bumblebee` (only on the ground, disarmed).
+4. **Reboot the drone**: clears I2C / camera / UART issues.
+5. **Capture a bug report**: see [Logs.md](Logs) "Capturing a full bug report".
 
 If the behavior survives reboot **and** is documented in [Known Issues](Known‐Issues), it's a known quirk; don't keep digging.
 

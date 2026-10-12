@@ -29,7 +29,20 @@ PX4 thresholds (from `bumblebee.params`):
 
 > Discharging below 3.3 V/cell will permanently degrade the pack and can trigger thermal runaway on the next charge.
 
-Cell-level monitoring:
+### Battery measurement is off
+
+On the stock setup PX4 does **not** measure the battery: `BAT1_SOURCE = -1` (disabled) in both snapshots in `PX4_parameters/` (`px4_v0_0_1.params`, `px4_v0_0_2.params`). The `BAT1_*` / `BAT_*_THR` values above are configured but unused while the source is off. What this means in practice:
+
+| Where | What you see |
+|---|---|
+| GCS dashboard (*Battery* tile and bar) | "—" — no reading |
+| `drone.get_telemetry().voltage` / `.cell_voltage`, `/mavros/battery` | no real measurement — do not use them for land decisions |
+| `notify_manager` `LOW_BATTERY` state | never triggers (no cell voltage) — see [Sound and Notifications](Sound‐and‐Notifications) |
+| PX4 low / critical / emergency battery failsafes | no battery reading to act on |
+
+Measure the pack with a LiPo checker (or your charger) before and after every flight, and plan flights by time. If the maintainer enables PX4 battery measurement on a drone (`BAT1_SOURCE` and the power-module calibration in QGroundControl → *Vehicle Setup → Power* — a PX4 parameter change, so not something to do on your own), the monitoring examples below start to work.
+
+Cell-level monitoring (only with battery measurement enabled):
 
 ```python
 import drone
@@ -84,7 +97,7 @@ A 3 A BEC will brown out under load and the Pi will reboot. Symptoms: `vcgencmd 
 Verify the BEC is healthy:
 
 ```bash
-ssh lb@<drone-ip>
+ssh lb@bumblebee-xxxx.local      # or ssh lb@<drone-ip>
 vcgencmd get_throttled
 # expected: throttled=0x0
 ```
@@ -100,6 +113,7 @@ If you see anything other than `0x0`, the BEC is undersized or the cable is too 
 | SD card filesystem errors after a flight | Power was cut while a write was in progress. Run `fsck` on the SD card. |
 | `bumblebee.service` fails to start at boot | Worst case: SD card corrupted by a brownout. Re-flash. |
 | ESCs chirp continuously after arm | Battery sagging under motor load — battery is depleted, BEC unrelated. |
+| ESCs beep after ~10 min on the ground with zero throttle | ESC beacon — an ESC firmware setting, harmless. Not a power fault. |
 
 To prevent brownouts:
 - Use a 5 A BEC, ideally with a large output capacitor.
@@ -121,7 +135,7 @@ The fix is `i2c-recover.service` — a systemd oneshot that runs **before** `bum
 Before=bumblebee.service
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/i2c-recover.sh
+ExecStart=/usr/local/sbin/i2c_recover.sh
 ```
 
 The script toggles SDA/SCL via GPIO to clock out any stuck transaction. After it runs, `i2cdetect -y 1` reliably finds the ATtiny at `0x30`.
@@ -136,6 +150,8 @@ sudo systemctl restart bumblebee
 See [feedback_i2c_safety](#) — the lab convention is to **never write to I2C from a high-frequency timer or a failsafe handler**, because a write at the wrong moment can lock the bus and require a physical reset.
 
 ## Checking voltage in flight
+
+> Works only if PX4 battery measurement is enabled — on the stock setup (`BAT1_SOURCE = -1`) there is no real voltage, so this loop would never trigger a landing. See [Battery measurement is off](#battery-measurement-is-off).
 
 ```python
 import drone

@@ -12,10 +12,10 @@ Alphabetical reference of terms used in this wiki. Each entry is 1–2 sentences
 | **EKF2** | PX4's Extended Kalman Filter (variant 2), running on the FCU. Fuses IMU + magnetometer + barometer + (in our case) vision pose to produce a single best estimate of position and attitude. |
 | **FCU** | Flight Control Unit — the autopilot hardware (Pixhawk-class) running PX4 firmware. Connected to the Pi 5 over UART. |
 | **frame_id** | A string label inside a ROS message header that identifies which TF frame the data lives in. Common values: `map`, `base_link`, `body`, `main_camera_optical`, `aruco_map`. |
-| **GCS** | Ground Control Station — a desktop app that talks MAVLink to the FCU. For Bumblebee, QGroundControl over TCP at `tcp://<drone-ip>:5760` is the supported GCS. |
+| **GCS** | Ground Control Station — a desktop app for watching and commanding the drone. For Bumblebee, the **Bumblebee GCS** app (Mac / Windows, see [Ground Control Station](Ground‐Control‐Station)) lists drones on the network by name and sets new ones up with "Add drone"; QGroundControl over TCP at `tcp://<drone-ip>:5760` talks MAVLink to the FCU directly (PX4 setup and calibration). |
 | **launch file** | A Python file (in ROS 2; XML in ROS 1) that describes which nodes to start and with what parameters. Bumblebee's main launch file is `~/ros2_ws/src/bumblebee/launch/bumblebee.launch.py`. |
 | **map** | The global fixed TF frame. The drone's position in `map` is what `drone.get_telemetry()` returns by default. |
-| **MAVLink** | The wire protocol spoken between the FCU and any companion (MAVROS, QGroundControl). Bumblebee runs it at 115200 baud over UART. |
+| **MAVLink** | The wire protocol spoken between the FCU and any companion (MAVROS, QGroundControl). Bumblebee runs it over UART (`/dev/ttyAMA0`) at the baud set in PX4 (typically 921600), detected automatically at every start; before 1.0.1 it was fixed at 115200. |
 | **MAVROS** | The ROS 2 node that translates between MAVLink and ROS 2 topics/services. Bumblebee uses MAVROS 2.14.0. It runs as two ROS nodes in one process: `/mavros` (main) and `/mavros/mavros` (plugin container). |
 | **MultiThreadedExecutor** | An rclcpp/rclpy executor that runs callbacks on multiple threads. `simple_offboard` uses one with 2 threads to avoid deadlocks between blocking service handlers and their internal service clients. |
 | **node** | A single ROS 2 process (or "ROS node within a process"). `ros2 node list` shows all currently running nodes. |

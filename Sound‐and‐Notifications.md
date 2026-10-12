@@ -34,8 +34,10 @@ The MAVROS `play_tune` plugin must be in the plugin allowlist (see
 `RuntimeError` explaining that `mavros_msgs.PlayTuneV2` is unavailable.
 
 > **Telemetry guard.** `notify_manager` only sends a tune when
-> `drone.get_telemetry().connected == True` — i.e. MAVROS ↔ FCU link is up. On a cold boot
-> that is roughly 20-25 s after power-on, so the drone stays silent until the link is real.
+> `drone.get_fcu_status()['connected']` is true — i.e. MAVROS ↔ FCU link is up (read from the
+> cached `/mavros/state` subscription, no service call). Before 1.0.1 that was roughly 20-25 s
+> after power-on; since 1.0.1 the stack first waits up to 20 s for the first NTP sync, so it can
+> take longer. Either way the drone stays silent until the link is real.
 
 ## QBASIC notation in 60 seconds
 
@@ -163,6 +165,36 @@ tune = subprocess.check_output(
 drone.play_tune(tune)
 ```
 
+## Shows (light + sound)
+
+Since 1.0.1 the drone has four **shows**: an LED animation plus a buzzer melody that repeats
+until the show is stopped. Start them from the macOS GCS (*Entertainment → Shows (Light +
+Sound)*; the Windows GCS 1.1.0 lists only the six original animations) or over the drone's
+REST API (`wifi-manager.service`, port `8765`):
+
+| Show | LEDs (`examples/animations/<name>.py`) | Melody |
+|---|---|---|
+| `party` | rainbow spinning around the body | `TUNE_MARIO` |
+| `siren` | red/blue police flasher, sides swap every 0.25 s | two-tone hi-lo wail (`MNT100L4O5AO6DO5AO6D`) |
+| `alarm` | red strobe on the whole body | `TUNE_WARN` |
+| `victory` | golden chase around the ring | `TUNE_VICTORY` |
+
+```bash
+curl -X POST http://<drone-ip>:8765/api/led/animation -d '{"name": "party"}'
+curl -X POST http://<drone-ip>:8765/api/led/reset          # stop
+```
+
+- The LED part is an ordinary animation script (I2C only). The melody is replayed by
+  `wifi_manager.py` (see `SHOWS` there), which already owns a ROS node — so running
+  `python3 party.py` by hand gives the lights without the sound.
+- The melody plays only while the flight controller is connected and reports **disarmed**.
+  Armed, or with no fresh FCU state, the show stays silent so PX4's own warning tunes remain
+  audible.
+- Only one animation or show runs at a time; starting another one stops the current one.
+
+The LED-only animations (including the new `rainbow_theater`) are listed in
+[LED Strip](LED‐Strip#animation-examples).
+
 ## State machine: `notify_manager`
 
 `notify_manager.py` is the single owner of the LED strips (I2C `0x30`) and the default buzzer
@@ -180,8 +212,17 @@ state as a colour/animation plus, for some states, a tune.
 | `IDLE` | Wi-Fi connected, nothing else active | slow rainbow body | `TUNE_NOTIFY` on entry |
 
 Priority is top-to-bottom: `ERROR` overrides everything, `IDLE` is the fallback. Battery and
-FCU state come from `/get_telemetry`; ArUco freshness from the detector; Wi-Fi mode is polled
+FCU state come from `drone.get_fcu_status()` (cached `/mavros/state` and `/mavros/battery`, not
+the heavier `/get_telemetry` service); ArUco freshness from the detector; Wi-Fi mode is polled
 with `nmcli`. Every tune still passes the telemetry guard (silent until the FCU link is up).
+
+> **No `LOW_BATTERY` on the stock setup.** PX4 battery measurement is off
+> (`BAT1_SOURCE = -1` in `PX4_parameters/*.params`), so there is no cell voltage, this state
+> never triggers and the GCS shows "—" for the battery. Check the pack with a LiPo checker — see
+> [Power Setup](Power‐Setup).
+>
+> **`ARUCO_*` only in flight.** `aruco_detect` processes camera frames only while the drone is
+> armed or in OFFBOARD (`gate_by_flight_state`), so on the ground the ArUco states do not appear.
 
 > `notify_manager` and any `drone.led_*` animation share the strip through the `/tmp/led_busy`
 > lock. When your script runs an animation, the lock pauses `notify_manager`; when it releases,
@@ -210,6 +251,23 @@ RestartSec=2
 [Install]
 WantedBy=multi-user.target
 ```
+
+Since 1.0.1 the drop-in `/etc/systemd/system/notify-manager.service.d/ros-env.conf` (repo:
+`drone/system/systemd/ros-env.conf`) adds this drone's `ROS_DOMAIN_ID` from
+`/etc/bumblebee/ros.env` and Fast DDS over UDP (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`), the same as
+every other ROS service on the drone.
+
+Since 1.0.1 the service is also restarted automatically in two cases where its ROS node would
+otherwise stop getting data:
+
+- `bumblebee-clock-jump.timer`, after the system clock jumps (the Pi has no RTC and steps its
+  clock at the first NTP sync): `notify-manager` and `wifi-manager` are restarted at once,
+  `bumblebee.service` only if PX4 reports disarmed. Before 1.0.1 such a jump left
+  `notify_manager` without telemetry — a false `ERROR` (red strobe and error tune) while the
+  flight controller was fine.
+- `bumblebee-ros-watchdog.service`, when `/mavros/state` stops arriving through rosbridge:
+  `bumblebee`, `notify-manager` and `wifi-manager` are restarted together, only if PX4 reports
+  disarmed (60 s grace after a start, at most 3 restarts per boot, 10 min apart).
 
 ```bash
 systemctl status notify-manager          # inspect

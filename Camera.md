@@ -17,10 +17,10 @@ Both devices are CSI-2 attached. The Pi 5 routes them through the on-board PiSP 
 
 The kernel may assign different `/dev/video*` numbers on each boot (libcamera creates several nodes per CSI port: capture, metadata, statistics). To make the drone deterministic, udev creates stable symlinks based on the CSI controller address.
 
-`/etc/udev/rules.d/99-bumblebee-cameras.rules`:
+`/etc/udev/rules.d/99-bumblebee-cameras.rules` (repo copy: `drone/system/udev/99-bumblebee-cameras.rules`):
 
 ```
-# Stable camera symlinks for Bumblebee
+# Stable camera symlinks for Bumblebee drone
 # 1f00128000.csi = downward-facing (main camera, used for ArUco)
 # 1f00110000.csi = forward-facing (second camera)
 SUBSYSTEM=="video4linux", ENV{ID_PATH}=="platform-1f00128000.csi", ATTR{index}=="0", SYMLINK+="main_camera"
@@ -57,6 +57,8 @@ _libcam_extra_env = {
 | Locally built, **not** `apt` `ros-jazzy-libcamera 0.6.0` | The apt build lacks the `v4l2-compat.so` shim used here |
 | Hosted at `/home/lb/libcamera/build/...` | Stays out of `~/ros2_ws` so `colcon` does not touch it |
 
+The **downward** camera process additionally gets `LIBCAMERA_RPI_TUNING_FILE=/home/lb/ov5647_aruco.json` (repo copy: `drone/system/camera/ov5647_aruco.json`): a custom AGC tuning that caps the shutter at 8 ms, so auto exposure raises analogue gain instead of blurring the ArUco markers in flight. The forward camera keeps the stock tuning.
+
 ## The 5-row PiSP tile artifact
 
 The Pi 5 PiSP ISP writes YUYV output in 5-row tiles:
@@ -70,35 +72,37 @@ The Pi 5 PiSP ISP writes YUYV output in 5-row tiles:
 
 ## The fix — `camera_fix.py`
 
-`~/ros2_ws/src/bumblebee/src/python/camera_fix.py` runs **once per camera** (as a namespaced node). It:
+`~/ros2_ws/src/bumblebee/src/python/camera_fix.py` runs **once per camera** (as a namespaced node: `main_camera_fix`, `second_camera_fix`). It:
 
-1. Subscribes to the raw YUYV stream (`image_raw_yuv`) at ~50 Hz with `BEST_EFFORT` QoS.
+1. Subscribes to the raw YUYV stream (`image_raw_yuv`) with `BEST_EFFORT` QoS (depth 1).
 2. Reshapes the buffer to `(H, step)` and keeps every 5th row: `valid = rows[0::5]`.
-3. Converts YUYV → BGR → RGB with `cv2.cvtColor`.
-4. Resizes to the original `(W, H)` so downstream subscribers see the declared resolution.
-5. Publishes `image_raw` at ~10 Hz with `RELIABLE` QoS (matching `image_transport`'s `CameraSubscriber`).
+3. Takes only the **Y (luma) plane** of those rows — no colour conversion, because `aruco_detect` works on grey anyway.
+4. Repeats each kept row 5 times (`np.repeat`) so downstream subscribers see the declared `(W, H)`.
+5. Publishes `image_raw` as **`mono8`** (greyscale) with `RELIABLE` QoS (matching `image_transport`'s `CameraSubscriber`). Every input frame is republished; the code notes ≥ 22 Hz on the Pi 5 (about 8.6 Hz with the older colour path).
 6. Re-publishes `camera_info` with the **same timestamp** as the image so `aruco_detect` can sync the pair.
 
 ```python
-sub_qos = QoSProfile(reliability=BEST_EFFORT, history=KEEP_LAST, depth=1)
-self.pub = self.create_publisher(Image, 'image_raw', 10)   # RELIABLE
+self.sub_qos = QoSProfile(reliability=BEST_EFFORT, history=KEEP_LAST, depth=1)
+self.pub = self.create_publisher(Image, self.out_topic, 10)   # RELIABLE
 ```
 
-A 10-second watchdog destroys and re-creates the subscription if no frames arrive — this catches the v4l2 node respawning after a USB / power glitch.
+Watchdog: after 10 s without frames it logs a warning; after another 10 s the node exits and the launch file respawns a clean process (`respawn=True`) — this catches the v4l2 node respawning after a USB / power glitch.
+
+> Before 1.0.1 the repo also carried an older `src/camera_fix.py` (YUYV → RGB conversion, `rgb8` output) that a `colcon build` from the repo would install. It never ran on the V1.0.0-beta image and was removed in 1.0.1; the build now installs `src/python/camera_fix.py`, the copy the image runs.
 
 ## Topics
 
 | Topic | Rate | QoS | Source | Used by |
 |---|---|---|---|---|
-| `/main_camera/image_raw_yuv` | 50 Hz | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
-| `/main_camera/image_raw` | 10 Hz | RELIABLE, RGB8 | `camera_fix.py` | `aruco_detect.py`, `camera_markers`, web stream |
-| `/main_camera/camera_info_raw` | 50 Hz | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
-| `/main_camera/camera_info` | 10 Hz | RELIABLE | `camera_fix.py` | `aruco_detect.py` |
-| `/main_camera/camera_markers` | 10 Hz | RELIABLE | `camera_markers` (C++) | Web overlay only |
-| `/second_camera/image_raw_yuv` | 50 Hz | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
-| `/second_camera/image_raw` | 10 Hz | RELIABLE, RGB8 | `camera_fix.py` | Web stream |
+| `/main_camera/image_raw_yuv` | camera rate (main camera requests 30 fps) | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
+| `/main_camera/image_raw` | same as input | RELIABLE, mono8 | `camera_fix.py` | `aruco_detect.py`, web stream |
+| `/main_camera/camera_info_raw` | camera rate | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
+| `/main_camera/camera_info` | with each image | RELIABLE | `camera_fix.py` | `aruco_detect.py`, `camera_markers` (first message only) |
+| `/main_camera/camera_markers` | once (latched) | TRANSIENT_LOCAL | `camera_markers` (C++) | RViz camera model (`visualization_msgs/MarkerArray`) — not an image |
+| `/second_camera/image_raw_yuv` | camera rate | BEST_EFFORT | `v4l2_camera_node` | `camera_fix.py` only |
+| `/second_camera/image_raw` | same as input | RELIABLE, mono8 | `camera_fix.py` | Web stream |
 
-Drop from 50 Hz to 10 Hz is expected: `camera_fix` keeps every 5th row of every frame, but a frame survives only when its top-row index is a valid `N % 5 == 0` row — yielding roughly 1 of 5 outputs.
+`camera_fix` drops no frames: it keeps every 5th **row** of every frame, so the output rate follows the camera. `aruco_detect` only subscribes to `/main_camera/image_raw` while the drone is armed or in OFFBOARD (`gate_by_flight_state`).
 
 ## Launch order
 
@@ -115,9 +119,9 @@ Without the 8-second offset, the second `v4l2_camera_node` often fails with `fai
 
 ## Calibration files
 
-Loaded by `v4l2_camera_node` via `camera_info_url:`.
+Loaded by `v4l2_camera_node` via `camera_info_url:`. The files on the image are kept in the repo under `drone/system/camera/camera_info/` (`main_camera_320x240`, `_640x480`, `_640x96`, `_960x720`, `second_camera_320x240`).
 
-`/home/lb/.ros/camera_info/main_camera_640x480.yaml`:
+`/home/lb/.ros/camera_info/main_camera_640x480.yaml` (the one the launch file uses):
 
 ```yaml
 image_width: 640
@@ -126,24 +130,26 @@ camera_name: main_camera
 camera_matrix:
   rows: 3
   cols: 3
-  data: [560.0, 0.0, 320.0, 0.0, 560.0, 240.0, 0.0, 0.0, 1.0]
-distortion_model: plumb_bob
+  data: [251.985500, 0.000000, 352.087633, 0.000000, 314.813592, 306.346947, 0.000000, 0.000000, 1.000000]
+distortion_model: equidistant
 distortion_coefficients:
-  data: [0.0, 0.0, 0.0, 0.0, 0.0]
+  rows: 1
+  cols: 4
+  data: [0.205930, -0.390409, 0.339689, -0.115712]
 ```
 
-`fx = fy = 560`, `cx = 320, cy = 240`, distortion = 0 — this is a **default pinhole** placeholder, **not** a real calibration. The physical lens on the drone is an OV5647 fisheye whose true focal lengths are closer to `fx ≈ 509`, `fy ≈ 631` with non-zero distortion. The current values produce a ~5–10 % range error when ArUco runs `solvePnP`. See [Sensor Calibration](Sensor‐Calibration) and [Known Issues](Known‐Issues) for the calibration roadmap.
+This is a real **fisheye** calibration of the OV5647 lens (`equidistant` model, 4 distortion coefficients; `fx ≈ 252`, `fy ≈ 315`, `cx ≈ 352`, `cy ≈ 306`). `aruco_detect` sees the `equidistant` model and undistorts with OpenCV's fisheye functions. Older versions of this page showed a `fx = fy = 560` pinhole placeholder for this file; that is not what the image ships. See [Sensor Calibration](Sensor‐Calibration) for how to calibrate.
 
-`second_camera_320x240.yaml` is similarly a default `fx=280` pinhole — it is even less critical because the second camera is not used for positioning.
+`second_camera_320x240.yaml` is a default `fx=280` pinhole placeholder (zero distortion) — not critical, because the second camera is not used for positioning. `main_camera_320x240.yaml` and `main_camera_960x720.yaml` are pinhole placeholders too.
 
 ## Viewing the camera live
 
 | Method | URL / command |
 |---|---|
 | Browser MJPEG | `http://<drone-ip>:8080/stream?topic=/main_camera/image_raw` |
-| Browser MJPEG (overlay) | `http://<drone-ip>:8080/stream?topic=/main_camera/camera_markers` |
+| Browser MJPEG (ArUco overlay, only armed or in OFFBOARD) | `http://<drone-ip>:8080/stream?topic=/aruco_detect/debug` |
 | Browser MJPEG (forward) | `http://<drone-ip>:8080/stream?topic=/second_camera/image_raw` |
-| ROS 2 from your workstation | `ros2 run rqt_image_view rqt_image_view /main_camera/image_raw` |
+| ROS 2 from your workstation | `export ROS_DOMAIN_ID=<n>` of that drone first (each drone has its own since 1.0.1 — see [Visualization rviz rqt](Visualization‐rviz‐rqt)), then `ros2 run rqt_image_view rqt_image_view /main_camera/image_raw` |
 | Topic stats on the drone | `ros2 topic hz /main_camera/image_raw` |
 
 ## Changing resolution
@@ -163,8 +169,9 @@ distortion_coefficients:
 | Image is black | libcamera shim env is missing — `v4l2_camera_node` is using kernel V4L2 with no source | Make sure `LD_PRELOAD` points to the local `v4l2-compat.so`. Restart `bumblebee` service. |
 | Only every 5th row visible, the rest is green | `camera_fix.py` is not running on that namespace | `ros2 node list \| grep camera_fix` — if missing, check `/tmp/bumblebee.log`. |
 | `failed to allocate buffer` at startup | `second_camera` started before `main_camera` claimed PiSP | Keep the `TimerAction(period=8.0, ...)` in launch. |
-| Subscriber sees random pixels in custom Python code | Subscribed to `image_raw_yuv` (YUYV) instead of `image_raw` (RGB8) | Always subscribe to `<camera>/image_raw` unless you specifically need YUYV. |
+| Subscriber sees random pixels in custom Python code | Subscribed to `image_raw_yuv` (YUYV) instead of `image_raw` (`mono8` greyscale) | Always subscribe to `<camera>/image_raw` unless you specifically need YUYV. |
 | `image_raw` exists but rate is 0 Hz | v4l2 node respawning. Look for repeated `LIBCAMERA: failed to acquire` in `/tmp/bumblebee.log` | Usually transient. If permanent, check the CSI cable and `dmesg \| grep -i csi`. |
+| `camera_fix` reports no frames and the streams freeze 1–2 min after boot (image older than 1.0.1) | Fast DDS shared-memory transport stopped the drone's nodes exchanging data (Fast-DDS #6569) | Update to 1.0.1: Fast DDS over UDP for every service, and `bumblebee-ros-watchdog` restarts the ROS services if it happens anyway (only with PX4 disarmed). See [Known Issues](Known‐Issues). |
 | Symlink `/dev/main_camera` missing after reboot | Camera enumeration changed; udev rule did not match | `ls -l /sys/class/video4linux/video*/device/of_node` and confirm CSI controller addresses match the rule. |
 | `image_transport` errors about missing `camera_info` | `camera_info_raw` is publishing but `camera_fix` has not yet republished `camera_info` | Wait ~1 s for `camera_fix` to warm up — `aruco_detect` is delayed 15 s for exactly this reason. |
 
@@ -175,9 +182,12 @@ distortion_coefficients:
 ~/ros2_ws/src/bumblebee/launch/bumblebee.launch.py
 /home/lb/.ros/camera_info/main_camera_640x480.yaml
 /home/lb/.ros/camera_info/second_camera_320x240.yaml
+/home/lb/ov5647_aruco.json                             # AGC tuning, downward camera
 /home/lb/libcamera/build/                              # local libcamera 0.7.0
 /etc/udev/rules.d/99-bumblebee-cameras.rules
 ```
+
+Repo copies of the drone-only files: `drone/system/camera/` (calibrations, tuning) and `drone/system/udev/99-bumblebee-cameras.rules`.
 
 **Related**: [Video Stream](Video‐Stream) · [ArUco Markers](ArUco‐Markers) · [Vision Pose Pipeline](Vision‐Pose‐Pipeline) · [Sensor Calibration](Sensor‐Calibration) · [Hardware Overview](Hardware‐Overview)
 

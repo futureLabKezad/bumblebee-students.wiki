@@ -253,7 +253,8 @@ drone.led_release_control()                    # or drone.led_off()
 
 ## Animation examples
 
-Standalone demos live in `/home/lb/ros2_ws/src/bumblebee/examples/animations/`:
+Standalone demos live in `/home/lb/ros2_ws/src/bumblebee/examples/animations/` (repo:
+`drone/ros2_ws/src/bumblebee/examples/animations/`):
 
 | File | Effect |
 |---|---|
@@ -263,6 +264,25 @@ Standalone demos live in `/home/lb/ros2_ws/src/bumblebee/examples/animations/`:
 | `rainbow.py` | synchronised rainbow cycle across all strips |
 | `strobe.py` | fast white flash (50 ms on / 80 ms off) |
 | `theater.py` | theatre chase (every 3rd pixel, yellow) |
+| `rainbow_theater.py` | theatre chase (every 3rd pixel) in rainbow colours, 120 ms per step — new in 1.0.1 |
+
+**Shows (new in 1.0.1).** Four more scripts are the light half of a show. They share the small
+runner `_show.py` (each script only defines `frame(t)`, which the runner calls at a fixed
+rate). When a show is started through the drone's API or the GCS,
+`wifi_manager.py` adds a repeating buzzer melody — see
+[Sound and Notifications](Sound‐and‐Notifications#shows-light--sound).
+
+| File | Effect | Melody (API / GCS only) |
+|---|---|---|
+| `party.py` | rainbow spinning around `LED_RING`, one turn per 1.5 s | Mario theme (`TUNE_MARIO`) |
+| `siren.py` | red/blue flasher: left (`LED_1`, `LED_2`, `LED_5`) and right (`LED_3`, `LED_4`, `LED_6`) swap every 0.25 s | two-tone hi-lo wail |
+| `alarm.py` | red strobe on all strips, 4 Hz | three urgent chirps (`TUNE_WARN`) |
+| `victory.py` | two gold strips chasing around `LED_RING` over a dim gold body | fanfare (`TUNE_VICTORY`) |
+
+Any animation or show in this section can be started with `POST /api/led/animation` and body `{"name": "<file name without .py>"}`
+on port `8765` (`wifi-manager.service`) and stopped with `POST /api/led/reset`; only one runs at
+a time. In the GCS they are on the *Entertainment* tab (the shows and `rainbow_theater` are in the
+macOS app; the Windows app lists the six original animations).
 
 They all follow the same take-control / `finally` / release contract, which is the pattern to
 copy for any custom animation that runs its own loop:
@@ -329,6 +349,7 @@ sudo systemctl restart notify-manager
 | `OSError: [Errno 121] Remote I/O error` | ATtiny not responding — bus needs recovery. | `sudo systemctl restart i2c-recover` or `sudo /usr/local/sbin/i2c_recover.sh`. |
 | LEDs flicker or show wrong colours | I2C bus saturated by simultaneous servo, wheel, and LED writes; or 5 V undervoltage on the strip. | Reduce write rate; check battery voltage; do not call `set_led` from a ROS 2 timer at >20 Hz. |
 | Pattern set by your script reverts after a second | `notify-manager.service` is overwriting it. | Call `drone.led_take_control()` before your loop (the `drone.led_*` animations do this for you). |
+| Status lights do not come back after a GCS animation or show | The animation is still running, or a crashed script left `/tmp/led_busy` behind. | *Reset* in the GCS LED panel (`POST /api/led/reset` on port 8765) stops the animation and removes the lock. |
 | `drone.led_take_control()` returns but pattern still cycles | The 400 ms wait inside `take_control` was interrupted, or you forgot to call `led_take_control` before the first `set_led`. | Always call `take_control` first. |
 | One specific pixel never lights | Bad solder joint on that LED — a WS2812 fault propagates to all pixels after it. | Physical repair; in software you can avoid the dead range. |
 | `set_led` succeeds but nothing happens | The strip is unpowered (check the 5 V regulator) or the ATtiny is in a stuck state. | Power-cycle the drone; if persistent, run `i2c_recover.sh`. |

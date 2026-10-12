@@ -4,7 +4,7 @@ MAVROS 2.14.0 is the bridge between our ROS 2 graph and PX4. It is the most-quir
 
 **Package**: `ros-jazzy-mavros 2.14.0-1noble.20260125` (apt).
 **Process**: `mavros_node`, started from [Launch-Pipeline § MAVROS node](Launch‐Pipeline#mavros-node).
-**Config**: `/home/lb/mavros_params.yaml` (external YAML, intentionally outside the colcon workspace).
+**Config**: `/home/lb/mavros_params.yaml` (external YAML, intentionally outside the colcon workspace; repo: `drone/system/mavros_params.yaml`). Since SD image 1.0.1 its `fcu_url` is only the fallback — the baud is detected at every start (see [below](#fcu_url-devttyama0115200)).
 
 Related:
 - [System-Architecture](System‐Architecture)
@@ -71,6 +71,7 @@ mavros:
       - setpoint_position
       - setpoint_attitude
       - setpoint_velocity
+      - play_tune
 
 mavros/mavros:
   ros__parameters:
@@ -81,22 +82,24 @@ mavros/mavros:
 
 ### `fcu_url: /dev/ttyAMA0:115200`
 
-The MAVLink serial connection. **baud 115200**, not 921600. Why so slow on a Pi 5 with PX4 capable of 921600?
+The MAVLink serial connection to PX4 on `/dev/ttyAMA0`. Since 1.0.1 the baud is **auto-detected at every start**: PX4's TELEM baud (`SER_TEL1_BAUD`) differs between drones — even the repo's parameter snapshots differ (921600 in `px4_v0_0_1.params`, 115200 in `px4_v0_0_2.params`) — and a fixed wrong rate leaves MAVROS reading garbage (no telemetry, no buzzer, no flight).
 
-- Drone .6 historically required 115200 because of long cable runs causing UART errors at higher speeds.
-- Drone .3 was harmonised with .6 to share the same `mavros_params.yaml` and PX4 image.
+How it works (`scripts/fcu_detect.py`, run by `start_bumblebee.sh` before MAVROS opens the port):
 
-The baud rate is *not* a typo and not a TODO — it is intentional. The trade-off is:
+- It only **listens** on the UART (never writes to it) and picks the rate at which CRC-valid MAVLink frames arrive. Rates tried: the remembered one, the one in this YAML, then 921600, 115200, 57600 and other common rates.
+- The rate that worked is remembered in `/home/lb/.bumblebee/fcu_url`. If the flight controller is silent (off, still booting), the remembered rate — or the YAML's 115200 — is used.
+- The result is passed to MAVROS as `fcu_url` by the launch file (`BB_FCU_URL`, see [Launch-Pipeline § MAVROS node](Launch‐Pipeline#mavros-node)).
 
-- ↑ 115200 keeps the UART rock-solid.
-- ↓ PX4 cannot reply to `AUTOPILOT_VERSION` requests inside MAVROS's startup window, so the log gets:
+The typical PX4 setting is 921600. The `115200` in this file is now just the default the detector falls back to.
+
+*Before 1.0.1* the rate was fixed at 115200 for every drone (drone .6 had needed it because of UART errors on long cable runs, and drone .3 was harmonised with it). At 115200 PX4 cannot reply to `AUTOPILOT_VERSION` requests inside MAVROS's startup window, so the log gets:
 
 ```
 [mavros.mavros]: VER: autopilot version service timeout
 [mavros.mavros]: VER: command plugin service call failed
 ```
 
-MAVROS falls back to default capabilities. Everything that matters (telemetry, setpoints, arming, param writes, vision_pose) still works. The two `VER:` messages above are **expected** at 115200 baud — ignore them.
+MAVROS falls back to default capabilities. Everything that matters (telemetry, setpoints, arming, param writes, vision_pose) still works. On a drone whose link runs at 115200 these two `VER:` messages are still **expected** — ignore them.
 
 ### `gcs_url: tcp-l://0.0.0.0:5760`
 
@@ -106,6 +109,8 @@ MAVROS runs as a **TCP server** on port 5760. To connect QGroundControl or MAVPr
 - **MAVProxy**: `mavproxy.py --master tcp:<drone-ip>:5760`.
 
 `gcs_quiet_mode: true` suppresses STATUSTEXT message echoing to the GCS — without it, the GCS console floods with every `WARN`-level message MAVROS forwards.
+
+The drone's own safety checks also read this port: `scripts/fcu_armed.py` listens (read-only) for PX4's own HEARTBEAT here to tell **armed / disarmed / unknown** without going through ROS. The update installer (`install_on_drone.sh`) refuses to run unless it says disarmed, and the domain move in `set_identity.sh`, `bumblebee-clock-jump` and `bumblebee-ros-watchdog` restart the flight stack only when it says disarmed — see [System-Services](System‐Services).
 
 ### `tf.send: true`, and why it must live under `mavros/mavros:`
 
@@ -125,11 +130,11 @@ This controls whether the **local_position plugin** publishes `/tf` (specificall
 
 ### `plugin_allowlist`
 
-MAVROS has ~30 plugins available. We enable only the 12 needed for our pipeline. Skipping the rest reduces CPU, avoids ~50 unused topics, and prevents MAVROS from spamming the log with `Plugin disabled` notices for things we don't care about (GPS, mocap, gimbal, ftp, …).
+MAVROS has ~30 plugins available. We enable only the 13 needed for our pipeline. Skipping the rest reduces CPU, avoids ~50 unused topics, and prevents MAVROS from spamming the log with `Plugin disabled` notices for things we don't care about (GPS, mocap, gimbal, ftp, …).
 
 | Plugin | Why we need it |
 |---|---|
-| `sys_status` | `/mavros/state`, `/mavros/battery`, `/mavros/extended_state` |
+| `sys_status` | `/mavros/state`, `/mavros/battery`, `/mavros/extended_state` (battery data is empty: PX4 battery measurement is off, `BAT1_SOURCE = -1`, so the GCS shows "—") |
 | `statustext` | PX4 STATUSTEXT messages on `/mavros/statustext/recv` |
 | `imu` | `/mavros/mavros/data` at 50 Hz (used by some logging) |
 | `local_position` | `/mavros/mavros/pose`, `/mavros/mavros/velocity_body`, TF publishing |
@@ -139,6 +144,7 @@ MAVROS has ~30 plugins available. We enable only the 12 needed for our pipeline.
 | `rc_io` | RC channel topics for `servo_rc.py` and `wheel_rc.py` |
 | `manual_control` | RC override path |
 | `setpoint_position`, `setpoint_attitude`, `setpoint_velocity` | `simple_offboard` publishes through these |
+| `play_tune` | `/mavros/play_tune` — buzzer tunes from `drone.play_tune()` and `notify_manager.py` |
 
 To add a new plugin (e.g. `distance_sensor` for a future rangefinder): append it to the list and restart `bumblebee.service`.
 
@@ -255,6 +261,14 @@ In other words, the plugin's own real output is the BEST_EFFORT topic. The plugi
 
 ## Log markers in `/tmp/bumblebee.log`
 
+Just before MAVROS starts, the baud detector writes one line (since 1.0.1), e.g.:
+
+```
+fcu_detect: flight controller found at /dev/ttyAMA0:115200
+fcu_detect: flight controller talks at 921600 baud, not the configured 115200; using /dev/ttyAMA0:921600
+fcu_detect: no MAVLink on /dev/ttyAMA0 at any tested rate (flight controller off?), using /dev/ttyAMA0:115200
+```
+
 When MAVROS comes up cleanly, you will see:
 
 ```
@@ -278,7 +292,7 @@ Things that are *not* normal:
 
 | Log line | What it means |
 |---|---|
-| `CON: HEARTBEAT timeout` (repeated) | UART/USB to FCU is down |
+| `CON: HEARTBEAT timeout` (repeated) | UART/USB to FCU is down — or PX4 was off when the baud was probed; with PX4 powered and the drone on the ground, restart `bumblebee.service` |
 | `local_position: ... message timeout` | PX4 LOCAL_POSITION_NED message not arriving — EKF2 not converged, or `SET_MESSAGE_INTERVAL` not honoured |
 | `vision_pose: rejecting outdated pose` | `vpe_fix` is publishing stale data — check ArUco visibility |
 | `Cannot open device /dev/ttyAMA0` | UDEV or permissions issue — check `lb` is in the `dialout` group |
@@ -296,7 +310,7 @@ Things that are *not* normal:
 | Set flight mode | `/mavros/set_mode` (`SetMode`) |
 | Generic MAVLink command | `/mavros/mavros/command` (`CommandLong`) |
 | `tf.send` change | YAML only, runtime `ros2 param set` does **not** work |
-| Baud rate quirk | 115200 → `VER: timeout` lines are expected, harmless |
+| Baud rate | Auto-detected at start (`fcu_detect.py`, remembered in `~/.bumblebee/fcu_url`); at 115200 the `VER: timeout` lines are expected, harmless |
 | Plugin allowlist | Add to YAML, restart `bumblebee.service` |
 
 **Related**: [Simple Offboard](Simple‐Offboard) · [System Architecture](System‐Architecture) · [PX4 Parameters](PX4‐Parameters) · [TF Frames](TF‐Frames) · [ROS 2 Graph](ROS‐2‐Graph)

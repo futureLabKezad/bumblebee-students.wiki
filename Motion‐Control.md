@@ -122,6 +122,8 @@ while True:
 
 This is what `navigate_wait` does internally; the example replaces the inner loop with a custom check.
 
+> The voltage check (here and in the template below) works only if PX4 battery measurement is enabled — on the stock drone it is off (`BAT1_SOURCE = -1`), so `voltage` is no real reading. See [Power Setup](Power‐Setup#battery-measurement-is-off).
+
 ## Speed
 
 | Setting | Default | Notes |

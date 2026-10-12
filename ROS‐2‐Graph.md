@@ -2,6 +2,8 @@
 
 This is a live snapshot of the ROS 2 graph that runs on drone .3 (`<drone-ip>`) once `bumblebee.service` has been up for 30 s or more. It corresponds to what you see from `ros2 node list`, `ros2 topic list`, and `ros2 service list`.
 
+**One graph per drone (since SD image 1.0.1).** Every drone runs the same node and topic names, so each drone gets its own `ROS_DOMAIN_ID` (1–101, derived from its wlan0 MAC by `scripts/ros_domain.py`; if another drone on the Wi-Fi already advertises the same domain, the drone that notices moves to a free one). Drones on one Wi-Fi therefore never see — or call — each other's topics and services. The domain is in `/etc/bumblebee/ros.env` on the drone, in the Bonjour TXT field `ros_domain`, and printed by `drone/tools/check_drone.sh`. The drone's SSH shell already has it; on a laptop, `export ROS_DOMAIN_ID=<n>` first — see [Visualization-rviz-rqt](Visualization‐rviz‐rqt). All drone services use Fast DDS over UDP (`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`), with the ROS default discovery range.
+
 Related:
 - [System-Architecture](System‐Architecture) — high-level picture
 - [Launch-Pipeline](Launch‐Pipeline) — what starts everything
@@ -39,6 +41,8 @@ Related:
 
 `ros2 node info /mavros/mavros` may print `WARN: more than one node with the same name found` — this is a cosmetic plugin-loader glitch, not a bug. The information returned is correct.
 
+Outside the launch file, `notify-manager` and `wifi-manager` also join this graph through `drone.py` (node name `/flight`, the same name every `drone.py` script uses) — they need it for buzzer tunes and telemetry.
+
 ## Key topics
 
 The truncated list — there are ~140 topics total, the table covers the ones that matter for understanding control flow and writing scripts.
@@ -52,7 +56,7 @@ The truncated list — there are ~140 topics total, the table covers the ones th
 | `/mavros/mavros/data_raw` | `sensor_msgs/Imu` | 50 Hz | BEST_EFFORT |
 | `/mavros/mavros/odom` | `nav_msgs/Odometry` | 30 Hz | BEST_EFFORT |
 | `/mavros/mavros/pose_cov` | `geometry_msgs/PoseWithCovarianceStamped` | **30 Hz** (set by vpe_fix) | RELIABLE depth 1 |
-| `/mavros/battery` | `sensor_msgs/BatteryState` | 1 Hz | BEST_EFFORT |
+| `/mavros/battery` | `sensor_msgs/BatteryState` | 1 Hz (no real data: PX4 battery measurement is off, `BAT1_SOURCE = -1`) | BEST_EFFORT |
 | `/mavros/extended_state` | `mavros_msgs/ExtendedState` | 1 Hz | BEST_EFFORT |
 | `/mavros/setpoint_raw/local` | `mavros_msgs/PositionTarget` | 50 Hz | RELIABLE (pub by `simple_offboard`) |
 | `/mavros/setpoint_raw/attitude` | `mavros_msgs/AttitudeTarget` | 50 Hz when in attitude mode | RELIABLE |
@@ -61,14 +65,16 @@ The truncated list — there are ~140 topics total, the table covers the ones th
 | `/main_camera/camera_info` | `sensor_msgs/CameraInfo` | 10 Hz | RELIABLE |
 | `/main_camera/camera_markers` | `sensor_msgs/Image` | 10 Hz (debug overlay) | RELIABLE |
 | `/second_camera/image_raw` | `sensor_msgs/Image` | 10 Hz | RELIABLE |
-| `/aruco_detect/markers` | `aruco_pose/MarkerArray` | ~10 Hz when markers visible | RELIABLE |
+| `/aruco_detect/markers` | `aruco_pose/MarkerArray` | ~10 Hz when markers visible, only while armed or in OFFBOARD¹ | RELIABLE |
 | `/aruco_detect/debug` | `sensor_msgs/Image` | 10 Hz when active | RELIABLE |
-| `/aruco_map/pose` | `geometry_msgs/PoseWithCovarianceStamped` | ~10 Hz | RELIABLE |
+| `/aruco_map/pose` | `geometry_msgs/PoseWithCovarianceStamped` | ~10 Hz (armed or OFFBOARD¹) | RELIABLE |
 | `/aruco_map/map` | `aruco_pose/MarkerArray` | once (static) | RELIABLE |
 | `/state` | `bumblebee/State` | 50 Hz | RELIABLE (pub by `simple_offboard`) |
 | `/tf` | `tf2_msgs/TFMessage` | variable | RELIABLE volatile |
 | `/tf_static` | `tf2_msgs/TFMessage` | set-and-hold | RELIABLE **TRANSIENT_LOCAL** |
 | `/diagnostics` | `diagnostic_msgs/DiagnosticArray` | 1 Hz | RELIABLE |
+
+¹ `aruco_detect` only subscribes to the camera while the drone is armed or in OFFBOARD (`gate_by_flight_state`, default on), to save CPU. On the ground, disarmed, the ArUco topics and the ArUco map picture stay silent — that is expected.
 
 ### QoS rules you cannot ignore
 
@@ -143,8 +149,8 @@ For new code, subscribe to `/mavros/mavros/pose` with `SensorDataQoS()`. The leg
 ## How to inspect at runtime
 
 ```bash
-ssh lb@<drone-ip>
-
+ssh lb@<drone-ip>                   # or ssh lb@bumblebee-xxxx.local
+                                    # the shell already has this drone's ROS_DOMAIN_ID
 # What is alive?
 ros2 node list
 
