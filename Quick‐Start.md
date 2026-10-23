@@ -14,7 +14,7 @@ This walkthrough takes you from a powered-off drone to a complete autonomous ArU
 |---|---|
 | Bumblebee drone | Battery charged — full 6S pack reads **25.2 V** (4.20 V/cell × 6); minimum to fly **23.0 V** |
 | Workstation (macOS, Windows or Linux laptop) | With `ssh` installed |
-| [Bumblebee GCS](Ground‐Control‐Station) app 1.1.0 | Mac or Windows; needed for **Add drone** (putting a new drone on your Wi-Fi) |
+| [Bumblebee GCS](Ground‐Control‐Station) app 1.2.0 | Mac or Windows; needed for **Add drone** (putting a new drone on your Wi-Fi) |
 | A Wi-Fi network for the drone and the workstation | iPhone Personal Hotspot in the lab; could be any AP elsewhere |
 | RC transmitter | Powered on, bound, kill switch armed |
 | Printed ArUco map | Default markers: IDs 0, 1, 2, 3, 11, 12, 13 (two vertical columns) |

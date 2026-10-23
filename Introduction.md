@@ -7,7 +7,7 @@
 - Computer vision — ArUco marker detection feeding a vision pose estimator (VPE)
 - Indoor autonomous flight without GPS, using vision as the primary position source
 
-The platform is the active, currently-deployed firmware that runs on the lab drones — drone SD image **1.0.1** with the Bumblebee GCS 1.1.0 app ([Release v1.0.1](Release‐v1.0.1)). Every drone flashed from that one image names itself after its wlan0 MAC (`bumblebee-xxxx`, reachable as `bumblebee-xxxx.local`, shown as `Bumblebee-XXXX` in the GCS) and gets its own IP from your Wi-Fi network — this wiki uses `<drone-ip>` as a placeholder throughout (see [Wiki conventions](Home#wiki-conventions)). All examples target ROS 2 Jazzy — if you find a tutorial that mentions `catkin_ws`, `roslaunch`, or `rostopic`, it is the old ROS 1 wiki and is no longer maintained.
+The platform is the active, currently-deployed firmware that runs on the lab drones — drone SD image **1.0.1** with the drone update 1.0.2 and the Bumblebee GCS 1.2.0 app ([Release v1.0.2](Release‐v1.0.2), [Release v1.0.1](Release‐v1.0.1)). Every drone flashed from that one image names itself after its wlan0 MAC (`bumblebee-xxxx`, reachable as `bumblebee-xxxx.local`, shown as `Bumblebee-XXXX` in the GCS) and gets its own IP from your Wi-Fi network — this wiki uses `<drone-ip>` as a placeholder throughout (see [Wiki conventions](Home#wiki-conventions)). All examples target ROS 2 Jazzy — if you find a tutorial that mentions `catkin_ws`, `roslaunch`, or `rostopic`, it is the old ROS 1 wiki and is no longer maintained.
 
 ## Target audience
 

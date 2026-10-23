@@ -126,13 +126,44 @@ Open `http://bumblebee-xxxx.local/wifi.html` (or `http://10.42.0.1/wifi.html` on
 | `/api/wifi/status` | GET | Mode (`client` / `hotspot` / NM state), SSID, IP, signal, drone `id`, and `last_error` of a failed join |
 | `/api/wifi/scan` | GET | Nearby networks (SSID, signal, security, frequency, band) |
 | `/api/wifi/networks` | GET | Saved client profiles |
-| `/api/wifi/save` | POST | Add or update a profile (body: `{ssid, password}`) |
+| `/api/wifi/save` | POST | Add or update a profile (body: `{ssid, password}`). Since 1.0.2 a new password waits in a pending profile until a join proves it works (see below) |
 | `/api/wifi/apply-now` | POST | Switch to a saved profile now (body: `{ssid}`). The drone replies first, then switches. On failure it brings the hotspot back |
 | `/api/wifi/apply-boot` | POST | Make a saved profile autoconnect (body: `{ssid}`) |
-| `/api/wifi/network` | DELETE | Delete a saved profile (body: `{ssid}`) |
+| `/api/wifi/network` | DELETE | Delete a saved profile (body: `{ssid}`). The network in use only with `"confirm_active": true` (since 1.0.2), and then after the reply |
 | `/api/wifi/mode` | GET / POST | Read or set the mode (`{"mode": "hotspot"}` / `{"mode": "client"}`) |
+| `/api/info` | GET | Who this drone is: `name`, `id`, software `version`, `ros_domain`, and `contract` (the API version). Since 1.0.2 |
 
-`/api/led/*`, `/api/sounds/*` and `/api/fcu/status` on the same port are used by the GCS's LED and sound screen.
+`/api/led/*`, `/api/sounds/*` and `/api/fcu/status` on the same port are used by the GCS's LED and sound screen ([LED Strip](LED‐Strip), [Sound and Notifications](Sound‐and‐Notifications)).
+
+### Safety rules of the API
+
+Since drone software 1.0.2 the API refuses what could take a drone out of class or surprise
+someone near it:
+
+- **"Unknown = armed".** Wi-Fi changes (`save`, `apply-now`, `apply-boot`, `mode`, `DELETE
+  network`) and sounds run only while the flight controller reports **disarmed** with fresh
+  data. Armed: `409`, code `armed`. State unknown (no fresh data after boot, flight controller
+  unpowered or unplugged, MAVROS down): `503`, code `fc_unknown`, since the drone might be
+  flying. One exception keeps first-time setup on a bench working: `save`, `apply-now` and
+  `apply-boot` are allowed with an unknown state while the drone is on its own hotspot.
+- **A new password is tested first.** `save` puts new credentials in a pending profile. Only
+  when a join with them succeeds do they replace the profile that worked, so a typo cannot cut
+  the drone off its classroom network. A password must have 8 to 63 characters (or exactly 64
+  hex digits), otherwise `400`, code `bad_password_length`.
+- **Removing the network in use asks first.** Without `"confirm_active": true` the drone
+  answers `409`, code `active_network`. With it, the profile is deleted after the reply; the
+  drone then joins another saved network or shows its hotspot.
+- **The setup hotspot is protected.** `bumblebee-hotspot` cannot be changed or deleted through
+  the API under any name: `409`, code `protected_network`.
+- **One switch at a time.** A double **Apply Now** or a slow join no longer raises the hotspot
+  over a connection that works.
+- **No passwords in replies or logs.**
+
+Every error reply has the form `{"error": "<text>", "code": "<code>"}`. The `code` stays the
+same between versions, so scripts and the GCS check it rather than the text. Codes include
+`armed`, `fc_unknown`, `active_network`, `protected_network`, `bad_password_length`,
+`unknown_network`, `nmcli_failed`, `nmcli_timeout`, `led_unavailable`, `drone_unavailable` and
+`tts_unavailable`.
 
 Quick check from your workstation:
 
@@ -196,6 +227,7 @@ $ ip -4 a show wlan0
 |---|---|---|
 | `ping bumblebee-xxxx.local` fails, but drone is powered | Your workstation is on a different Wi-Fi than the drone, or the drone is on its hotspot | Join the same network the drone uses, or join `Bumblebee-XXXX` and use `10.42.0.1` |
 | Drone comes back to its hotspot after **Add drone** | The join failed (wrong password, network out of range, no DHCP address) | The GCS shows the reason (also in `last_error` of `/api/wifi/status`). Fix it and run **Add drone** again. A failed network is not retried for 10 min |
+| GCS says "the drone is armed" or "flight controller state unknown" on a Wi-Fi change | The safety rules above (since 1.0.2) | Disarm; check that the flight controller is powered and its USB cable is in. For first-time setup, use **Add drone** over the drone's hotspot |
 | Drone leaves its hotspot on its own | A saved network came into range and nobody was connected over the hotspot | Choose hotspot mode in the GCS (or `POST /api/wifi/mode {"mode":"hotspot"}`) |
 | iPhone hotspot loses Internet after sleep | iOS disables sharing when idle | Re-toggle "Personal Hotspot" on the iPhone |
 | Hotspot active but no IP on your workstation | DHCP race | Disconnect and reconnect to `Bumblebee-XXXX` |

@@ -11,6 +11,8 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 | Component | Version / Value |
 |---|---|
 | Drone SD image | **1.0.1** (`bumblebee-1.0.1-rpi5.img.xz`) — see [Release v1.0.1](Release‐v1.0.1) |
+| Drone software update | **1.0.2** (installed over 1.0.1, no reflashing) — see [Release v1.0.2](Release‐v1.0.2) |
+| Ground station | **Bumblebee GCS 1.2.0** (macOS, Windows) — see [Ground Control Station](Ground‐Control‐Station) |
 | Companion board | Raspberry Pi 5 Model B Rev 1.1 (16 GB) |
 | Companion OS | Ubuntu 24.04.4 LTS (kernel `6.8.0-1051-raspi`) |
 | Middleware | ROS 2 Jazzy |
@@ -20,7 +22,7 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 | Companion link | MAVLink 2 over `/dev/ttyAMA0`, baud auto-detected at every start (`fcu_detect.py`, e.g. 921600 or 115200 depending on PX4 `SER_TEL1_BAUD`; 115200 is only the fallback) |
 | MAVROS | 2.14.0 |
 | libcamera | 0.7.0+rpt20260205 (Raspberry Pi fork) |
-| Battery | 6S LiPo (`BAT1_N_CELLS=6`); PX4 battery measurement is off (`BAT1_SOURCE=-1`), so the GCS shows "—" |
+| Battery | 6S LiPo (`BAT1_N_CELLS=6`); PX4 battery measurement is off (`BAT1_SOURCE=-1`), so the GCS shows "Not measured" |
 | Drone name | `bumblebee-xxxx` from the wlan0 MAC (last 4 hex digits), shown as `Bumblebee-XXXX`, reachable as `bumblebee-xxxx.local` |
 | Default IP | DHCP-assigned on your Wi-Fi |
 | Hotspot fallback | SSID `Bumblebee-XXXX` (same XXXX), password `12345678`, drone at `10.42.0.1` |
@@ -33,13 +35,14 @@ Bumblebee is an indoor research/teaching UAV built around a **Raspberry Pi 5** c
 
 ## Downloads
 
-Ready-made bundles for classroom setups. Current release: **[v1.0.1](Release‐v1.0.1)** — drone image 1.0.1 and Bumblebee GCS 1.1.0 (SHA-256 checksums on the release page).
+Ready-made bundles for classroom setups. Current release: **[v1.0.2](Release‐v1.0.2)** — drone update 1.0.2 and Bumblebee GCS 1.2.0, on top of drone image 1.0.1 ([v1.0.1](Release‐v1.0.1)). SHA-256 checksums are on the release pages.
 
 | What | Download | Size | Setup guide |
 |---|---|---|---|
 | Drone SD card image 1.0.1 (`bumblebee-1.0.1-rpi5.img.xz`, any card ≥ 16 GB) | [GitHub release v1.0.1](https://github.com/futureLabKezad/bumblebee-students/releases/tag/v1.0.1) | 2.0 GB (8.4 GB unpacked) | [SD Card Image](SD‐Card‐Image) |
-| Bumblebee GCS 1.1.0 for macOS (`BumblebeeGCS-1.1.0-mac.dmg`, Apple Silicon + Intel, macOS 14+) | [GitHub release gcs-v1.1.0](https://github.com/futureLabKezad/bumblebee-students/releases/tag/gcs-v1.1.0) | ~5.7 MB | [Ground Control Station](Ground‐Control‐Station) |
-| Bumblebee GCS 1.1.0 for Windows (`BumblebeeGCS-1.1.0-windows-x64.zip`, Windows 10/11 x64) | [GitHub release gcs-v1.1.0](https://github.com/futureLabKezad/bumblebee-students/releases/tag/gcs-v1.1.0) | ~73 MB | [Ground Control Station](Ground‐Control‐Station) |
+| Drone update 1.0.2 (`bumblebee-update-1.0.2.tgz`, over image 1.0.1) | [GitHub release v1.0.2](https://github.com/futureLabKezad/bumblebee-students/releases/tag/v1.0.2) | 115 KB | [Release v1.0.2](Release‐v1.0.2#install-the-drone-update) |
+| Bumblebee GCS 1.2.0 for macOS (`BumblebeeGCS-1.2.0-mac.dmg`, Apple Silicon + Intel, macOS 14+) | [GitHub release gcs-v1.2.0](https://github.com/futureLabKezad/bumblebee-students/releases/tag/gcs-v1.2.0) | 6.3 MB | [Ground Control Station](Ground‐Control‐Station) |
+| Bumblebee GCS 1.2.0 for Windows (`BumblebeeGCS-1.2.0-windows-x64.zip`, Windows 10/11 x64) | [GitHub release gcs-v1.2.0](https://github.com/futureLabKezad/bumblebee-students/releases/tag/gcs-v1.2.0) | 73 MB | [Ground Control Station](Ground‐Control‐Station) |
 | Gazebo simulator for Windows (WSL2, pre-built image) | [futurelab-uae.technology](https://futurelab-uae.technology/s/fz3gBzbM4ENPH59) | ~3.7 GB | [Gazebo Setup (Windows)](Gazebo‐Setup‐(Windows)) |
 
 Older V1.0.0-beta builds (drone image `V1.0.0-beta.img.gz`, GCS for Windows/macOS) stay available for rollback on [Release v1.0.0](Release‐v1.0.0).
@@ -142,7 +145,8 @@ After this, every `ssh lb@<drone-ip> …` example in the wiki also works as `ssh
 - [Vision Pose Pipeline](Vision‐Pose‐Pipeline)
 
 ### Additional
-- [Release v1.0.1 (current)](Release‐v1.0.1)
+- [Release v1.0.2 (current)](Release‐v1.0.2)
+- [Release v1.0.1](Release‐v1.0.1)
 - [Release v1.0.0](Release‐v1.0.0)
 - [Logs](Logs)
 - [Known Issues](Known‐Issues)

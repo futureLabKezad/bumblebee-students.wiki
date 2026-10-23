@@ -168,15 +168,15 @@ drone.play_tune(tune)
 ## Shows (light + sound)
 
 Since 1.0.1 the drone has four **shows**: an LED animation plus a buzzer melody that repeats
-until the show is stopped. Start them from the macOS GCS (*Entertainment → Shows (Light +
-Sound)*; the Windows GCS 1.1.0 lists only the six original animations) or over the drone's
+until the show is stopped, or for at most 2 minutes (since 1.0.2). Start them from the GCS
+(*Entertainment → Shows (Light + Sound)*, macOS and, since GCS 1.2.0, Windows) or over the drone's
 REST API (`wifi-manager.service`, port `8765`):
 
 | Show | LEDs (`examples/animations/<name>.py`) | Melody |
 |---|---|---|
 | `party` | rainbow spinning around the body | `TUNE_MARIO` |
 | `siren` | red/blue police flasher, sides swap every 0.25 s | two-tone hi-lo wail (`MNT100L4O5AO6DO5AO6D`) |
-| `alarm` | red strobe on the whole body | `TUNE_WARN` |
+| `alarm` | red strobe on the whole body, 2.5 flashes per second | `TUNE_WARN` |
 | `victory` | golden chase around the ring | `TUNE_VICTORY` |
 
 ```bash
@@ -190,6 +190,11 @@ curl -X POST http://<drone-ip>:8765/api/led/reset          # stop
 - The melody plays only while the flight controller is connected and reports **disarmed**.
   Armed, or with no fresh FCU state, the show stays silent so PX4's own warning tunes remain
   audible.
+- The same rule holds for the GCS buzzer tunes and speech since 1.0.2: `POST /api/sounds/play`
+  and `POST /api/sounds/tts` are refused with `409` and `"code": "armed"` while the drone is
+  armed, and with `503` and `"code": "fc_unknown"` while its state is unknown ("unknown =
+  armed": no fresh state, flight controller unpowered, MAVROS down). The GCS greys out its sound
+  buttons in both cases. Your own scripts (`drone.play_tune()`) are not affected.
 - Only one animation or show runs at a time; starting another one stops the current one.
 
 The LED-only animations (including the new `rainbow_theater`) are listed in
@@ -203,13 +208,25 @@ state as a colour/animation plus, for some states, a tune.
 
 | State | Trigger | LED effect | Sound |
 |---|---|---|---|
-| `ERROR` | FCU link was up, then lost > 2 s | red strobe (~8 Hz) | `TUNE_ERROR`, once on entry |
-| `LOW_BATTERY` | cell voltage 2.0–3.6 V | red blink (~4 Hz) | `TUNE_LOWBATT`, every 10 s |
+| `ERROR` | FCU link was up, then lost > 2 s | red pulse, bright/dim 2.5 times per second, never fully dark | none on the drone (the GCS sounds it on the laptop, see below) |
+| `LOW_BATTERY` | cell voltage 2.0–3.6 V for at least 1 s | slow red blink, once per second | `TUNE_LOWBATT`, every 10 s |
 | `ARUCO_LOCK` | markers fresh **and** yaw locked | green breathing pulse | silent |
 | `ARUCO_SEARCH` | markers seen < 3 s ago | amber pulse (~6 Hz) | silent |
 | `HOTSPOT` | Wi-Fi in AP / hotspot mode | cyan breathing | `TUNE_HOTSPOT`, once on entry |
 | `CONNECTING` | Wi-Fi disconnected (debounced > 2 s) | rotating amber ring | `TUNE_CONNECTING`, every 8 s |
 | `IDLE` | Wi-Fi connected, nothing else active | slow rainbow body | `TUNE_NOTIFY` on entry |
+
+Since 1.0.2 nothing in this table flashes more than 3 times per second (a faster flicker can
+trigger seizures in photosensitive people), and `ERROR` and `LOW_BATTERY` look different: a
+fast dim-bright pulse versus a slow full blink. `ERROR` makes no sound on the drone because
+the buzzer sits on the flight controller, and the link that was lost is the only way to it;
+the GCS on the laptop plays the warning instead.
+
+**Alarms over other owners (since 1.0.2).** `ERROR` and `LOW_BATTERY` are shown even while a
+GCS colour, an animation, a show or your own script holds the LEDs (`/tmp/led_busy`). The
+animation scripts pause while the alarm is up and get the LEDs back afterwards; a GCS colour
+is painted again. A script that keeps writing after `drone.led_take_control()` is only
+painted over, at a slow rate, so the two writers never produce a fast flicker.
 
 Priority is top-to-bottom: `ERROR` overrides everything, `IDLE` is the fallback. Battery and
 FCU state come from `drone.get_fcu_status()` (cached `/mavros/state` and `/mavros/battery`, not
