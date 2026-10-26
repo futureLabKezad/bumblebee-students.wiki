@@ -1,6 +1,6 @@
 # Ground Control Station
 
-Bumblebee GCS is a native desktop app for watching and controlling the drone from your laptop: live telemetry, camera video, flight commands, and Wi-Fi setup, all in one dark-glass window. The current version is **1.1.0**. There are two builds with the same screens and features:
+Bumblebee GCS is a native desktop app for **watching** the drone from your laptop: live telemetry, camera video, LED and sounds, and Wi-Fi setup, all in one dark-glass window. It sends **no flight commands**: arming, modes, takeoff and landing stay with the RC transmitter and with your own code (`drone.py`, see [Drone Py API](Drone‐Py‐API)). The current version is **1.1.0**. There are two builds with the same screens and features:
 
 | Platform | Tech | Requirement |
 |---|---|---|
@@ -19,7 +19,7 @@ The GCS is optional. Everything it shows can also be reached from a browser and 
 - **Position map**: 2D top-down view of the drone's trajectory.
 - **Live video**: MJPEG stream from the downward camera, plus the ArUco views.
 - **System metrics**: Pi 5 CPU load, RAM, temperature, throttling.
-- **Flight control**: arm/disarm, mode selection (STABILIZED, POSCTL, OFFBOARD, AUTO.LAND), takeoff, land, go-to.
+- **No flight control**: the app only watches. It cannot arm, change modes, take off, land or fly to a point; use the RC transmitter or code for that.
 - **LED and sounds**: LED effects and buzzer tunes ("entertainment" screen). The macOS app also has the shows **Party, Siren, Alarm, Victory** (LED animation plus a melody; the melody is silent while the drone is armed) and the **Rainbow Theater** LED animation.
 - **Wi-Fi settings**: saved networks, scan, and switching the drone between client and hotspot mode.
 
@@ -29,7 +29,7 @@ The laptop and the drone must be on the **same Wi-Fi network** (see [Wi-Fi Conne
 
 | Port | Service | Used for |
 |---|---|---|
-| `:9090` | rosbridge WebSocket | telemetry topics and flight commands |
+| `:9090` | rosbridge WebSocket | telemetry topics (subscribe only) |
 | `:8080` | MJPEG server | live camera video |
 | `:8888` | sys_metrics HTTP | Pi 5 CPU / RAM / temperature |
 | `:8765` | `wifi_manager.py` HTTP API | LED, sounds, Wi-Fi setup |
